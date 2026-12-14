@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f4">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<title>교육과인간 기말 퀴즈 (60문항)</title>
+<style>
+  :root {
+    --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --sub: #78716c; --line: #e7e5e4;
+    --primary: #ea580c; --primary-soft: #ffedd5; --primary-text: #ffffff;
+    --jokbo: #dc2626; --jokbo-soft: #fee2e2;
+    --concept: #2563eb; --concept-soft: #dbeafe;
+    --ok: #16a34a; --ok-soft: #dcfce7; --bad: #dc2626; --bad-soft: #fee2e2;
+    --opt: #fafaf9; --shadow: 0 2px 10px rgba(0,0,0,.06);
+    --tabh: 64px;
+  }
+  [data-theme="dark"] {
+    --bg: #0c0a09; --card: #1c1917; --text: #f5f5f4; --sub: #a8a29e; --line: #2e2a27;
+    --primary: #fb923c; --primary-soft: #3a2314; --primary-text: #1c1917;
+    --jokbo: #f87171; --jokbo-soft: #3b1515;
+    --concept: #60a5fa; --concept-soft: #172554;
+    --ok: #4ade80; --ok-soft: #12301d; --bad: #f87171; --bad-soft: #3b1515;
+    --opt: #24201d; --shadow: 0 2px 10px rgba(0,0,0,.4);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Pretendard", "Malgun Gothic", "Noto Sans KR", sans-serif;
+    background: var(--bg); color: var(--text); font-size: 17px; line-height: 1.55;
+    min-height: 100vh; min-height: 100dvh; word-break: keep-all; overflow-wrap: anywhere;
+    transition: background .2s, color .2s;
+  }
+  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+
+  /* Header */
+  header {
+    position: sticky; top: 0; z-index: 10; background: var(--bg);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: calc(env(safe-area-inset-top) + 10px) 16px 10px; border-bottom: 1px solid var(--line);
+  }
+  header h1 { font-size: 18px; margin: 0; font-weight: 800; letter-spacing: -0.3px; }
+  header h1 span { color: var(--primary); }
+  .icon-btn {
+    width: 44px; height: 44px; border-radius: 12px; border: 1px solid var(--line);
+    background: var(--card); font-size: 20px; display: grid; place-items: center; flex-shrink: 0;
+  }
+
+  main { max-width: 560px; margin: 0 auto; padding: 16px 16px calc(var(--tabh) + env(safe-area-inset-bottom) + 24px); }
+
+  .card { background: var(--card); border-radius: 18px; padding: 18px; box-shadow: var(--shadow); margin-bottom: 14px; }
+  .muted { color: var(--sub); font-size: 14px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .chip { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
+  .chip.jokbo { background: var(--jokbo-soft); color: var(--jokbo); }
+  .chip.concept { background: var(--concept-soft); color: var(--concept); }
+  .chip.gray { background: var(--opt); color: var(--sub); border: 1px solid var(--line); }
+
+  /* Buttons */
+  .btn {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    width: 100%; min-height: 56px; border-radius: 14px; border: none;
+    font-size: 16.5px; font-weight: 800; padding: 14px 16px; margin-top: 10px;
+  }
+  .btn.primary { background: var(--primary); color: var(--primary-text); }
+  .btn.jokbo-btn { background: var(--jokbo); color: #ffffff; }
+  [data-theme="dark"] .btn.jokbo-btn { color: #1c1917; }
+  .btn.concept-btn { background: var(--concept); color: #ffffff; }
+  [data-theme="dark"] .btn.concept-btn { color: #0c0a09; }
+  .btn.secondary { background: var(--primary-soft); color: var(--primary); }
+  .btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--sub); font-weight: 700; }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn:active:not(:disabled) { transform: scale(.98); }
+
+  /* Mode cards on Home */
+  .mode-grid { display: flex; flex-direction: column; gap: 10px; margin-top: 12px; }
+  .mode-btn {
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    width: 100%; min-height: 68px; border-radius: 16px; padding: 14px 16px; text-align: left;
+    border: 2px solid var(--line); background: var(--card); box-shadow: var(--shadow);
+    transition: transform .12s, border-color .15s;
+  }
+  .mode-btn:active:not(:disabled) { transform: scale(.985); }
+  .mode-btn:disabled { opacity: .42; cursor: not-allowed; }
+  .mode-btn.m-jokbo { border-color: var(--jokbo); background: var(--jokbo-soft); }
+  .mode-btn.m-concept { border-color: var(--concept); background: var(--concept-soft); }
+  .mode-btn.m-all { border-color: var(--primary); background: var(--primary); color: var(--primary-text); }
+  .mode-btn .m-left { min-width: 0; }
+  .mode-btn .m-title { font-size: 17px; font-weight: 900; display: block; line-height: 1.3; }
+  .mode-btn .m-desc { font-size: 13px; color: var(--sub); display: block; margin-top: 2px; }
+  .mode-btn.m-all .m-desc { color: var(--primary-text); opacity: .88; }
+  .mode-btn .m-right { flex-shrink: 0; text-align: right; }
+  .mode-btn .m-cnt { font-size: 14px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--text); display: inline-block; }
+  .mode-btn.m-jokbo .m-cnt { color: var(--jokbo); }
+  .mode-btn.m-concept .m-cnt { color: var(--concept); }
+  .mode-btn.m-all .m-cnt { background: rgba(255,255,255,.22); color: var(--primary-text); }
+  .mode-btn .m-best { display: block; font-size: 11.5px; color: var(--sub); margin-top: 3px; font-weight: 700; }
+  .mode-btn.m-all .m-best { color: var(--primary-text); opacity: .9; }
+
+  /* Home */
+  .hero h2 { margin: 8px 0 6px; font-size: 22px; letter-spacing: -0.5px; }
+  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 14px; }
+  .stat { background: var(--opt); border: 1px solid var(--line); border-radius: 14px; padding: 10px 6px; text-align: center; }
+  .stat b { display: block; font-size: 19px; color: var(--primary); }
+  .stat small { color: var(--sub); font-size: 12px; }
+
+  .switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .switch-row .label b { display: block; font-size: 16px; }
+  .switch { position: relative; width: 56px; height: 32px; flex-shrink: 0; }
+  .switch input { opacity: 0; width: 0; height: 0; position: absolute; }
+  .slider { position: absolute; inset: 0; background: var(--line); border-radius: 999px; transition: .2s; cursor: pointer; }
+  .slider::before { content: ""; position: absolute; width: 26px; height: 26px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; box-shadow: 0 1px 3px rgba(0,0,0,.3); }
+  .switch input:checked + .slider { background: var(--primary); }
+  .switch input:checked + .slider::before { transform: translateX(24px); }
+
+  /* Filter pills */
+  .pills { display: flex; gap: 8px; margin: 12px 0 2px; flex-wrap: wrap; }
+  .pill {
+    min-height: 40px; padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 700;
+    border: 1.5px solid var(--line); background: var(--opt); color: var(--sub);
+  }
+  .pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
+  .pill.active.jokbo { border-color: var(--jokbo); background: var(--jokbo-soft); color: var(--jokbo); }
+  .pill.active.concept { border-color: var(--concept); background: var(--concept-soft); color: var(--concept); }
+
+  /* Quiz */
+  .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+  .quiz-top .count { font-weight: 800; font-size: 16px; }
+  .quiz-top .count span { color: var(--sub); font-weight: 600; }
+  .link-btn { background: none; border: none; color: var(--sub); font-size: 14px; padding: 10px 4px; min-height: 44px; }
+  .progress { height: 10px; background: var(--line); border-radius: 999px; overflow: hidden; margin-bottom: 16px; }
+  .progress > div { height: 100%; background: var(--primary); border-radius: 999px; transition: width .3s; }
+  .question { font-size: 18.5px; font-weight: 800; line-height: 1.5; margin: 12px 0 4px; letter-spacing: -0.3px; }
+
+  .options { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+  .opt {
+    display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; text-align: left;
+    background: var(--opt); border: 2px solid var(--line); border-radius: 14px; padding: 12px 14px; font-size: 16px; line-height: 1.45;
+    transition: border-color .15s, background .15s;
+  }
+  .opt .no { flex-shrink: 0; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 14px; background: var(--card); border: 1.5px solid var(--line); }
+  .opt:active:not(:disabled) { border-color: var(--primary); }
+  .opt:disabled { cursor: default; }
+  .opt.correct { border-color: var(--ok); background: var(--ok-soft); }
+  .opt.correct .no { background: var(--ok); color: #fff; border-color: var(--ok); }
+  .opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+  .opt.wrong .no { background: var(--bad); color: #fff; border-color: var(--bad); }
+  .opt.dim { opacity: .55; }
+
+  .ox { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+  .ox .opt { flex-direction: column; justify-content: center; min-height: 120px; text-align: center; gap: 2px; }
+  .ox .opt .big { font-size: 46px; font-weight: 900; line-height: 1; }
+  .ox .opt .big.o { color: #2563eb; }
+  .ox .opt .big.x { color: var(--bad); }
+  [data-theme="dark"] .ox .opt .big.o { color: #60a5fa; }
+  .ox .opt small { color: var(--sub); font-size: 13px; }
+
+  .feedback { border-radius: 14px; padding: 14px 16px; margin-top: 16px; border: 2px solid; animation: pop .25s ease-out; }
+  .feedback.ok { border-color: var(--ok); background: var(--ok-soft); }
+  .feedback.bad { border-color: var(--bad); background: var(--bad-soft); }
+  .feedback .title { font-weight: 900; font-size: 18px; margin-bottom: 4px; }
+  .feedback.ok .title { color: var(--ok); }
+  .feedback.bad .title { color: var(--bad); }
+  .feedback .ans { font-weight: 700; margin-bottom: 6px; font-size: 15.5px; }
+  .feedback .exp { font-size: 15px; line-height: 1.55; }
+  .feedback .note { font-size: 13px; color: var(--sub); margin-top: 6px; }
+  @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  /* Result */
+  .score-ring { width: 150px; height: 150px; border-radius: 50%; margin: 8px auto 12px; display: grid; place-items: center; }
+  .score-ring .inner { width: 122px; height: 122px; border-radius: 50%; background: var(--card); display: grid; place-items: center; text-align: center; }
+  .score-ring b { font-size: 34px; display: block; line-height: 1.1; }
+  .center { text-align: center; }
+  .badge-new { display: inline-block; background: var(--primary); color: var(--primary-text); font-weight: 800; padding: 4px 12px; border-radius: 999px; font-size: 14px; margin-bottom: 6px; }
+  .split-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; text-align: left; }
+  .split-box { background: var(--opt); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; }
+  .split-box small { display: block; color: var(--sub); font-size: 12.5px; }
+  .split-box b { font-size: 17px; }
+
+  /* Wrong note */
+  .wn-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+  .wn-item .q { font-weight: 800; margin: 8px 0 6px; font-size: 16px; }
+  .wn-item .a { color: var(--ok); font-weight: 700; font-size: 15px; }
+  .wn-item .e { font-size: 14.5px; margin-top: 4px; color: var(--sub); }
+  .wn-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+  .small-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--opt); font-size: 14px; font-weight: 700; }
+  .empty { text-align: center; padding: 40px 10px; color: var(--sub); }
+  .empty .em { font-size: 48px; }
+
+  /* Tab bar */
+  nav.tabs {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 20; background: var(--card);
+    border-top: 1px solid var(--line); display: flex; padding-bottom: env(safe-area-inset-bottom);
+  }
+  nav.tabs button {
+    flex: 1; height: var(--tabh); border: none; background: none; display: flex; flex-direction: column;
+    align-items: center; justify-content: center; gap: 2px; font-size: 13px; font-weight: 700; color: var(--sub); position: relative;
+  }
+  nav.tabs button .ti { font-size: 22px; line-height: 1; }
+  nav.tabs button.active { color: var(--primary); }
+  .tab-badge { position: absolute; top: 8px; left: calc(50% + 8px); background: var(--bad); color: #fff; font-size: 11px; font-weight: 800; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 5px; }
+  .tab-badge[hidden] { display: none; }
+
+  /* Modal */
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,.45); z-index: 50; display: flex; align-items: flex-end; justify-content: center; }
+  .modal { background: var(--card); width: 100%; max-width: 560px; border-radius: 20px 20px 0 0; padding: 22px 18px calc(18px + env(safe-area-inset-bottom)); animation: up .2s ease-out; }
+  .modal h3 { margin: 0 0 6px; font-size: 19px; }
+  @keyframes up { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+</style>
+</head>
+<body>
+<header>
+  <h1>📚 교육과인간 <span>기말 퀴즈</span></h1>
+  <button class="icon-btn" id="themeBtn" aria-label="다크모드 전환">🌙</button>
+</header>
+
+<main id="app"></main>
+
+<nav class="tabs">
+  <button id="tabQuiz" class="active" data-tab="quiz"><span class="ti">📝</span>퀴즈</button>
+  <button id="tabWrong" data-tab="wrong"><span class="ti">📒</span>오답 노트<span class="tab-badge" id="wrongBadge" hidden>0</span></button>
+</nav>
+
+<script>
+/* =========================================================
+   문제 데이터 — 교육과인간(1502-001) 기말 범위 05~11장
+   총 60문항 = 객관식 42 (70%) + O/X 18 (30%)
+   cat: 'jokbo' (🔥 족보 필수 30) / 'concept' (📘 개념 다지기 30)
+   answer: options 배열의 정답 인덱스 (OX는 0=O, 1=X)
+   ========================================================= */
+const QUESTIONS = [
+  // =========================================================
+  // 🔥 족보 필수 (30문항: 객관식 21 + O/X 9)
+  // =========================================================
+  { id: 1, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: '다음 중 부적응적 대인신념의 3가지 유형에 해당하지 않는 것은?',
+    options: ['부정적인 대인신념', '왜곡된 대인신념', '경직된 대인신념', '의존적인 대인신념'], answer: 3,
+    exp: '부적응적 대인신념은 부정적·왜곡된·경직된 3가지입니다. 용어를 정확히 써야 하는 단답형 단골(족보 3회)!' },
+  { id: 2, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: '대인신념의 3가지 영역 중 인간관계의 대상인 "타인"에 대한 신념을 무엇이라고 하는가?',
+    options: ['인간관', '자기개념', '대인동기', '대인지각'], answer: 0,
+    exp: '① 인간관계에 대한 신념 ② 주체인 자기 자신에 대한 신념 = 자기개념 ③ 대상인 타인에 대한 신념 = 인간관 (족보 2회).' },
+  { id: 3, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: '대인신념의 속성(3가지)으로 옳지 않은 것은?',
+    options: ['일시적인 것이 아니라 지속적으로 지니는 사고 내용이다', '새로운 인간관계 상황에 대한 기대와 예측의 근거가 된다', '새로운 경험의 의미를 해석하고 평가하는 근거가 된다', '상황에 따라 일시적으로 나타났다가 사라지는 감정 반응이다'], answer: 3,
+    exp: '대인신념의 속성은 ① 지속성 ② 기대·예측의 근거 ③ 해석·평가의 근거 3가지입니다. 족보에 "속성이 아닌 것은?"으로 출제!' },
+  { id: 4, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: 'Ellis와 Beck이 지적한 "…해야 한다", "…해서는 안 된다"는 당위적 명제 형태의 부적응적 대인신념은?',
+    options: ['부정적인 대인신념', '왜곡된 대인신념', '경직된 대인신념', '수용적 대인신념'], answer: 2,
+    exp: '경직된 대인신념은 현실에서 실현되기 어려운 당위적 신념이라 실제 관계에서 쉽게 실망하고 좌절합니다(예: "사랑은 열정적이어야만 한다").' },
+  { id: 5, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: '부적응적 대인신념을 고치기 어려운 이유로 강의자료에서 제시한 내용은?',
+    options: ['과거 경험과 지식으로 내면화되어 자각하기 어렵고, 자각해도 본인에게는 당연하고 자명하게 느껴진다', '타인의 평가가 너무 자주 바뀌어 신념을 확인할 수 없기 때문이다', '신념이 선천적으로 유전되어 성인이 되면 바꿀 수 없기 때문이다', '대인신념은 일시적으로 생겼다 사라져 기억에 남지 않기 때문이다'], answer: 0,
+    exp: '약술 기출("극복하기 어려운 이유와 극복 방법")! 내면화되어 자각이 어렵고, 자각하더라도 당연하고 자명한 것으로 느껴집니다.' },
+  { id: 6, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
+    q: '부적응적 대인신념 극복 2단계에서 지각된 신념을 자문하고 논박하는 3가지 기준에 해당하지 않는 것은?',
+    options: ['사실성 (이것이 사실인가?)', '현실성 (현실에 맞는 얘기인가?)', '유용성 (극복에 도움이 되는가?)', '도덕성 (사회적 규범에 맞는가?)'], answer: 3,
+    exp: '극복 3단계: 1단계 탐색·자각 → 2단계 사실성·현실성·유용성 측면에서 자문 및 논박 → 3단계 유연하고 적응적인 신념으로 대체.' },
+  { id: 7, cat: 'jokbo', type: 'mc', ch: '06 대인기술',
+    q: '대인기술의 특징(4가지)으로 옳지 않은 것은?',
+    options: ['학습을 통해 획득된다', '언어적 행동과 비언어적 행동으로 구성된다', '적절성과 효과는 행위자·상대방·상황의 특성에 의해 결정된다', '타고난 성격으로 결정되므로 상황과 무관하게 효과가 같다'], answer: 3,
+    exp: '대인기술 특징 4가지: ① 학습 획득 ② 언어+비언어 ③ 행위자·상대방·상황에 의해 결정 ④ 타인으로부터의 사회적 보상 극대화 (족보 2회).' },
+  { id: 8, cat: 'jokbo', type: 'mc', ch: '06 대인기술',
+    q: '친구가 "요즘 과제가 너무 많아서 잠도 못 자고 있어"라고 말할 때, 감정반영(감정적 이해)에 해당하는 반응은?',
+    options: ['"많이 지치고 버거워서 힘들겠다."', '"요즘 과제가 많아서 수면 시간이 줄었구나."', '"계획표를 짜서 미리 해두는 게 어때?"', '"과제가 정확히 몇 개나 남았는데?"'], answer: 0,
+    exp: '감정반영은 말 속에 깔린 감정(힘듦·불안·서운함 등)을 짚어주는 반응입니다. 약술형으로 사례를 보고 사실적·감정적 반응을 각 2개씩 쓰는 문제가 나왔습니다!' },
+  { id: 9, cat: 'jokbo', type: 'mc', ch: '06 대인기술',
+    q: '가정주부로 아이들을 키우다가 다시 공부를 시작하려니 걱정이 많다는 상대에게 "오랜 기간 자녀양육을 주로 하셨나 봅니다"라고 답하는 것은?',
+    options: ['내용반영 (사실적 이해)', '감정반영 (감정적 이해)', '자기주장하기', '강화주기'], answer: 0,
+    exp: '상대가 말한 사실과 상황을 정리해 되돌려주는 것이 내용반영(사실적 이해), "걱정되고 불안하시겠네요"는 감정반영(감정적 이해)입니다.' },
+  { id: 10, cat: 'jokbo', type: 'mc', ch: '07 친구관계',
+    q: '다음 중 친구관계의 "심화요인"(4가지)에 해당하지 않는 것은?',
+    options: ['자기공개', '정서적 지지와 공감', '현실적 도움의 교환', '근접성'], answer: 3,
+    exp: '심화요인 4가지: ① 자기공개 ② 정서적 지지와 공감 ③ 현실적 도움의 교환 ④ 즐거운 체험의 공유. 근접성은 "친교대상자 선택" 요인입니다(족보 약술 3점, 혼동 주의!).' },
+  { id: 11, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '다음 중 가족의 특성(5가지)이 아닌 것은?',
+    options: ['이해관계를 초월한 애정적 혈연집단', '부여된(주어지는) 인간관계', '평생 동안의 지속적인 인간관계', '구속력이 적어 해체되기 쉬운 관계'], answer: 3,
+    exp: '"구속력이 적어 해체되기 쉬운 관계"는 친구의 특성입니다. 족보에 "가족의 특성이 아닌 것은?(친구의 특성 섞어 놓음)"으로 그대로 출제!' },
+  { id: 12, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '"가족원 상호간의 정서적 유대감과 가족원 개인이 경험하는 자율성의 정도"를 뜻하는 용어는?',
+    options: ['가족 응집력', '가족 적응력', '가족 역동성', '가족 기능성'], answer: 0,
+    exp: '족보 3회 단답형 단골! "변화에 적응할 수 있는 능력"은 가족 적응력이니 응집력과 꼭 구분하세요.' },
+  { id: 13, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '가족 응집력 유형 중 가족 간 정서적 유대나 친밀감이 거의 없고(서로 무관심) 각자의 자율성과 개성이 강한 역기능적 가족은?',
+    options: ['속박가족', '연결가족', '분리가족', '과잉분리가족'], answer: 3,
+    exp: '응집력 4단계: 속박가족(지나친 밀착, 역기능) – 연결가족 – 분리가족 – 과잉분리가족(무관심, 역기능). 단답형 기출!' },
+  { id: 14, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '다음 중 부모자녀 갈등요인(5가지)에 해당하지 않는 것은?',
+    options: ['세대차', '독립과 보호의 갈등', '애정표현의 방식', '경제적 이해관계'], answer: 3,
+    exp: '부모자녀 갈등요인 5가지: ① 세대차 ② 독립과 보호의 갈등 ③ 애정표현의 방식 ④ 부모의 불화 ⑤ 의사소통의 방식(족보 3회 약술). 경제적 이해관계는 형제자매 갈등요인입니다.' },
+  { id: 15, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '형제자매 관계의 특성으로 옳은 것은?',
+    options: ['수직적 요소와 수평적 요소를 함께 지닌다', '수평적 요소만 지닌 대등한 관계이다', '인간관계 중 가장 짧게 지속되는 관계이다', '경쟁적 요소 없이 애착적 요소만 존재한다'], answer: 0,
+    exp: '형제자매 특성: 혈연적 동료관계·수직+수평 요소·동고동락·가장 긴 인간관계·경쟁적 요소(경쟁+애착 복합). 족보 "수직+수평 요소 기억"!' },
+  { id: 16, cat: 'jokbo', type: 'mc', ch: '08 가족관계',
+    q: '다음 중 형제자매 관계의 주요 갈등요인(6가지)에 해당하지 않는 것은?',
+    options: ['형제간 경쟁', '자녀에 대한 부모의 차별적 애정', '역할기대의 차이', '세대차'], answer: 3,
+    exp: '형제자매 갈등요인 6가지: 형제간 경쟁·부모의 차별적 애정·성격 및 능력 차이·역할기대 차이·경제적 이해관계·부모 간 갈등 및 가족 불화(족보 3회 약술). 세대차는 부모자녀 갈등요인입니다.' },
+  { id: 17, cat: 'jokbo', type: 'mc', ch: '09 이성관계',
+    q: 'Sternberg의 사랑의 삼각형 이론에서 사랑의 "차가운 측면"(인지적 측면)에 해당하는 요소는?',
+    options: ['친밀감 (intimacy)', '열정 (passion)', '투신 (commitment)', '보완성 (complementarity)'], answer: 2,
+    exp: '친밀감 = 따뜻한(정서적) 측면, 열정 = 뜨거운(동기적) 측면, 투신 = 차가운(인지적) 측면(사랑하겠다는 결정과 약혼·결혼 같은 구속 행위).' },
+  { id: 18, cat: 'jokbo', type: 'mc', ch: '09 이성관계',
+    q: '열정을 느껴 투신행위(약혼·결혼)를 하지만 친밀감이 형성되지 못한, 흔히 "헐리우드식 사랑"이라 불리는 유형은?',
+    options: ['낭만적 사랑', '허구적 사랑', '공허한 사랑', '동료적 사랑'], answer: 1,
+    exp: '허구적 사랑(Fatuous love) = 열정(+) + 투신(+), 친밀감(−). 만난 지 며칠 만에 약혼하고 보름 만에 결혼하는 식의 사랑입니다.' },
+  { id: 19, cat: 'jokbo', type: 'mc', ch: '09 이성관계',
+    q: 'Sternberg의 사랑 유형 중 "허구적 사랑"과 "공허한 사랑"을 가르는 핵심 요소의 차이는?',
+    options: ['열정의 유무 (둘 다 투신은 있고 친밀감은 없다)', '친밀감의 유무 (둘 다 열정과 투신은 있다)', '투신의 유무 (둘 다 열정은 있고 친밀감은 없다)', '세 요소 모두 정반대이다'], answer: 0,
+    exp: '25-2 족보 약술 기출("허구적 사랑과 공허한 사랑의 차이 서술")! 허구적 사랑 = 열정+투신, 공허한 사랑 = 투신만 → 차이는 "열정"의 유무입니다.' },
+  { id: 20, cat: 'jokbo', type: 'mc', ch: '10 성격유형',
+    q: '인간관계에서 MBTI를 활용하는 태도로 가장 바람직한 것은?',
+    options: ['나의 유형 안에 나를 가두지 않고, 성격의 "특징"을 좋은 방향으로 활용하려 노력한다', '"저 사람은 T라서 정없고 차가워"처럼 상대를 평가·판단하는 기준으로 삼는다', '"나는 ENFP라 마무리가 안 되니 이해해줘"처럼 내 행동을 정당화한다', '성격에는 좋고 나쁨이 있으므로 나쁜 유형을 좋은 유형으로 교정한다'], answer: 0,
+    exp: '족보 2회 출제! MBTI는 긍정적 자아개념과 건강한 인간관계를 돕기 위한 도구이며, 행동 정당화나 타인 판단 근거로 쓰지 말아야 합니다.' },
+  { id: 21, cat: 'jokbo', type: 'mc', ch: '11 디지털 관계',
+    q: 'SNS 비이용자 유형 중 "연령대 구분이 거의 없는" 유형은?',
+    options: ['보안 염려형 (Concerned about Safety)', '무경험형 (Technically Inexperienced)', '합리적 거부형 (Intellectual Rejects)', '충실형 (Faithful)'], answer: 2,
+    exp: '보안 염려형·무경험형은 주로 고연령층이고, 합리적 거부형(무관심·시간 낭비)은 연령대 구분이 거의 없습니다(족보 3회 연속 출제!). 충실형은 이용자 유형입니다.' },
+
+  // 🔥 족보 필수 O/X (9문항)
+  { id: 22, cat: 'jokbo', type: 'ox', ch: '05 대인신념',
+    q: '인간관계 대상인 타인에 대한 신념은 "인간관"이다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다(T). 족보 OX 그대로 기출! 자기 자신에 대한 신념은 "자기개념"입니다.' },
+  { id: 23, cat: 'jokbo', type: 'ox', ch: '05 대인신념',
+    q: '부적응적 대인신념은 자각하기 어렵고, 자각하더라도 본인에게는 "당연하고 자명한 것"으로 느껴진다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 과거의 경험과 지식으로 내면화된 결과이기 때문에 고치기가 어렵습니다.' },
+  { id: 24, cat: 'jokbo', type: 'ox', ch: '06 대인기술',
+    q: '대인기술은 선천적으로 타고나는 능력이므로 학습을 통해 획득하기 어렵다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 대인기술의 첫 번째 특징은 "학습을 통해 획득된다"입니다.' },
+  { id: 25, cat: 'jokbo', type: 'ox', ch: '08 가족관계',
+    q: '가족 응집력이란 가족원 상호간의 정서적 유대감과 가족원 개인이 경험하는 자율성의 정도를 말한다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 단답형(설명 쓰고 용어 맞추기)으로 3회 출제된 핵심 정의입니다.' },
+  { id: 26, cat: 'jokbo', type: 'ox', ch: '08 가족관계',
+    q: '부모자녀 관계는 인간관계 중 가장 수평적이고 대등한 관계이다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 부모자녀 관계는 "가장 수직적이고 종속적인 관계"입니다. 수평적·대등한 관계는 친구관계입니다.' },
+  { id: 27, cat: 'jokbo', type: 'ox', ch: '08 가족관계',
+    q: '형제자매 관계는 수직적 요소 없이 수평적 요소만으로 이루어져 있다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 형제자매 관계는 "수직 + 수평 요소"를 모두 지닌 혈연적 동료관계입니다.' },
+  { id: 28, cat: 'jokbo', type: 'ox', ch: '09 이성관계',
+    q: '열정만 있는 사랑은 낭만적 사랑이다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다(F). 족보 OX 그대로 기출! 열정만 있는 사랑은 "짝사랑(Infatuation)"이고, 낭만적 사랑은 친밀감+열정입니다.' },
+  { id: 29, cat: 'jokbo', type: 'ox', ch: '09 이성관계',
+    q: '허구적 사랑은 친밀감과 투신행위는 있으나 열정이 없거나 식어버린 사랑이다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 그건 "동료적(우애적) 사랑"입니다. 허구적 사랑은 열정+투신은 있지만 친밀감이 없는 사랑입니다.' },
+  { id: 30, cat: 'jokbo', type: 'ox', ch: '11 디지털 관계',
+    q: 'SNS 비이용자 중 합리적 거부형은 주로 연령대가 많은 사람들이다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다(F). 족보 3회 연속 기출! 합리적 거부형은 연령대 구분이 거의 없고, 고연령층은 보안 염려형과 무경험형입니다.' },
+
+  // =========================================================
+  // 📘 개념 다지기 (30문항: 객관식 21 + O/X 9)
+  // =========================================================
+  { id: 31, cat: 'concept', type: 'mc', ch: '05 대인신념',
+    q: '부적응적 대인신념 중 "왜곡된 대인신념"이 형성되는 근거로 옳게 짝지어진 것은?',
+    options: ['부족·잘못된 정보와 지식 + 협소한 자기체험의 과잉일반화', '당위적 명제 + 완벽주의적 기대', '강한 자기개념 + 호의적 타인개념', '풍부한 직접 체험 + 객관적 정보 검증'], answer: 0,
+    exp: '왜곡된 대인신념은 ① 책·미디어의 파편적 간접 정보(부족·잘못된 정보) ② 협소한 자기체험을 과잉일반화해 단정적으로 해석하는 데 근거합니다.' },
+  { id: 32, cat: 'concept', type: 'mc', ch: '05 대인신념',
+    q: '자기개념의 다측면적 구조를 이루는 3가지 요소에 해당하지 않는 것은?',
+    options: ['물질적 자기', '심리적 자기', '사회적 자기', '이상적 자기'], answer: 3,
+    exp: '강의자료 기준 자기개념의 다측면적 구조는 물질적 자기 · 심리적 자기 · 사회적 자기 3가지입니다.' },
+  { id: 33, cat: 'concept', type: 'mc', ch: '05 대인신념',
+    q: '대인신념에 의한 대인행동 분류 중 "약한 자기 × 호의적 타인"에 해당하며, 겉으로는 원만하나 소극·수동적이고 쉽게 상처받아 자신을 비하하는 유형은?',
+    options: ['확신형', '의존형', '수용형', '무기력형'], answer: 1,
+    exp: '강한자기+호의적타인=확신형 / 약한자기+호의적타인=의존형 / 강한자기+적대적타인=수용형·반항형 / 약한자기+적대적타인=무기력형.' },
+  { id: 34, cat: 'concept', type: 'mc', ch: '06 대인기술',
+    q: '언어적 대인기술 중 "설명하기(explaining)"를 잘하기 위한 조건으로 강의자료에 제시되지 않은 것은?',
+    options: ['설명하는 상황과 대상을 고려한다', '내용, 순서, 방식 등을 미리 준비한다', '간결하고 분명하며 정확하고 체계적으로 표현한다', '상대의 감정에 공감하기 위해 전문용어를 반복 사용한다'], answer: 3,
+    exp: '설명하기 = 자신이 소유한 정보를 상대에게 제공하고 공유하는 기술. ① 상황·대상 고려 ② 내용·순서·방식 미리 준비 ③ 간결·분명·정확·체계적 표현이 핵심!' },
+  { id: 35, cat: 'concept', type: 'mc', ch: '06 대인기술',
+    q: 'Lazarus가 제시한 "자기주장하기(self-assertion)"의 주된 내용 4가지에 해당하지 않는 것은?',
+    options: ['들어주기 어려운 타인의 요청 거절하기', '타인에게 부탁하거나 요청하기', '긍정적 감정과 부정적 감정 표현하기', '타인의 권리를 무시하고 내 의견만 관철하기'], answer: 3,
+    exp: 'Lazarus 자기주장 4가지: ① 거절 ② 부탁·요청 ③ 긍정·부정 감정 표현 ④ 대화를 원하는 때 시작하고 종결. 반드시 타인의 권리도 존중해야 합니다.' },
+  { id: 36, cat: 'concept', type: 'mc', ch: '06 대인기술',
+    q: '다음 중 비언어적 대인기술(5가지)에 해당하지 않는 것은?',
+    options: ['얼굴표정', '눈맞춤', '공간활용', '자기공개하기'], answer: 3,
+    exp: '비언어적 기술 5가지: 얼굴표정·눈맞춤·몸동작·신체적 접촉·공간활용. 자기공개하기는 언어적 대인기술(8가지)입니다.' },
+  { id: 37, cat: 'concept', type: 'mc', ch: '06 대인기술',
+    q: '언어적 대인기술과 그 설명이 잘못 연결된 것은?',
+    options: ['강화주기 — 타인에 대한 인정·칭찬·격려·지지를 전달해 관계를 보상적으로 느끼게 함', '자기공개 — 알려지지 않은 자신의 개인정보를 의도적으로 노출해 상대의 공개도 촉진', '질문의 적극적 기능 — 추가 정보를 요청하고 상대의 감정·의견을 단순 확인함', '유머 — 긴장을 해소하지만 성적·공격적 주제는 주의하고 과용하면 역효과가 날 수 있음'], answer: 2,
+    exp: '추가 정보 요청·태도/감정/의견 확인은 질문의 "소극적 기능"입니다. 질문의 "적극적 기능"은 상대방의 의견을 변화시키기도 하는 기능입니다.' },
+  { id: 38, cat: 'concept', type: 'mc', ch: '07 친구관계',
+    q: 'Davis & Todd의 "우정과 사랑의 차이" 연구 결과로 옳은 것은?',
+    options: ['수용·신뢰·존중 측면에서는 차이가 없고, 사랑은 상대의 유일무이성과 매혹성을 더 높게 평가한다', '우정은 신뢰가 높지만 사랑은 수용과 존중이 부족하다', '우정과 사랑은 자발성과 상호협력 측면에서 완전히 다르다', '사랑은 친구에 비해 매혹성이 낮지만 구속력이 없다'], answer: 0,
+    exp: 'Davis & Todd: 우정/사랑 공통점 = 수용·신뢰·존중(이해·자발성·상호협력도 유사) / 차이점 = 사랑은 상대의 유일무이성, 친구보다 더 매혹적이라고 평가.' },
+  { id: 39, cat: 'concept', type: 'mc', ch: '07 친구관계',
+    q: '친교대상자 선택요인 중 "자주 접한 것을 좋아하는 경향(단순접촉효과)"과 이에 반대되는 현상(광고 반복·스토커 사례)의 짝은?',
+    options: ['친숙성 — 과잉노출효과', '근접성 — 보완성 효과', '유사성 — 보상성 효과', '보상성 — 단순접촉효과'], answer: 0,
+    exp: '친숙성 = 단순접촉효과(mere exposure effect, 생물학적 적응가치) ↔ 반대 현상 = 과잉노출효과(over exposure effect, 광고 과도 반복·스토커).' },
+  { id: 40, cat: 'concept', type: 'mc', ch: '07 친구관계',
+    q: 'Huston & Levinger(1978)의 친구관계 발전단계 중 직접 교류는 생기지만 피상적이고 서로를 역할수행자로 대하며 "공정성과 호혜성"이 유지요인이 되는 단계는?',
+    options: ['면식 단계', '접촉 단계', '상호의존 단계', '심화 단계'], answer: 1,
+    exp: '① 면식(관찰·직접 접촉 없음) → ② 접촉(피상적·역할수행자·공정성과 호혜성) → ③ 상호의존(개인적 수준·호혜성 원칙 초월).' },
+  { id: 41, cat: 'concept', type: 'mc', ch: '07 친구관계',
+    q: '친구관계에 대한 강의자료 내용으로 옳지 않은 것은?',
+    options: ['사람은 평생토록 100명 이내의 사람들과 친밀한 인간관계를 맺는다', '인간관계의 대부분을 차지하는 것은 사교적 동반자(=친구)이다', '친구는 자기 자신과 삶을 평가하는 주요한 비교 준거 기능을 한다', '만 10세경이 되어야 비로소 같은 또래에 대한 관심이 생기기 시작한다'], answer: 3,
+    exp: '만 2세경부터 같은 또래에 대한 관심이 증가합니다(기본 대인동기로서 친애동기). "평생 100명 이내", "사교적 동반자=친구" 디테일도 꼭 기억하세요!' },
+  { id: 42, cat: 'concept', type: 'mc', ch: '08 가족관계',
+    q: '가족 적응력 유형 중 "권위주의적 리더십, 엄격한 자녀교육, 가족규칙 준수 강요, 정형화된 역할수행"이 나타나는 가족은?',
+    options: ['경직된 가족', '구조적 가족', '유연한 가족', '혼돈된 가족'], answer: 0,
+    exp: '가족 적응력 4단계: 경직된 가족(권위주의·규칙 강요) – 구조적 – 유연한 – 혼돈된 가족(리더십 부재·방임·규칙 부재/잦은 변경).' },
+  { id: 43, cat: 'concept', type: 'mc', ch: '08 가족관계',
+    q: '갈등적인 부모자녀관계 유형 중 의사결정·부양책임·정서적 지지 역할을 자녀에게 부여하며, 경제적으로 무능하거나 자녀에게서 보상받으려는 경향이 나타나는 유형은?',
+    options: ['지나치게 의존적인 부모', '통제/지배적인 부모', '방임/무관심한 부모', '구조적인 부모'], answer: 0,
+    exp: '통제/지배적(적극 개입·자기 방식 요구 → 순종/의존 or 정면 저항) / 방임/무관심(무계획적·무질서한 행동) / 지나치게 의존적(부양·의사결정 부여, 경제적 무능·보상 심리).' },
+  { id: 44, cat: 'concept', type: 'mc', ch: '08 가족관계',
+    q: '부부관계에서 배우자 선택 과정의 흐름으로 옳은 것은?',
+    options: ['초기(사회적 특성) → 진전(개인적 특성) → 심화(상호보완성)', '초기(상호보완성) → 진전(사회적 특성) → 심화(개인적 특성)', '초기(개인적 특성) → 진전(상호보완성) → 심화(사회적 특성)', '초기(경제적 조건) → 진전(외모) → 심화(종교 일치)'], answer: 0,
+    exp: '초기 = 사회적 특성(인종·연령·교육수준·사회계층·종교) → 진전 = 개인적 특성(가치관·인생관·흥미·관심사) → 심화 = 상호보완성.' },
+  { id: 45, cat: 'concept', type: 'mc', ch: '09 이성관계',
+    q: '09장 도입부 "사랑에 관하여"에서 사람들이 사랑에 대해 연구하지 않는 이유로 제시된 것이 아닌 것은?',
+    options: ['사랑을 신비화하려는 미신적 또는 낭만적인 성향', '사랑이 과학적으로 해부되면 삶이 너무 무미건조해질 것이라는 생각', '사랑의 신비성이 사라지면 사랑의 가치가 상실될 것 같은 불안감', '사랑은 이미 과학적으로 완벽하게 규명되어 더 연구할 필요가 없기 때문'], answer: 3,
+    exp: '"아무도 사랑에 대해 연구하지 않는다" + "사랑은 자연스럽게 이루어져야 한다"는 통념 때문에 사랑에 무지한 채 이성관계에 노출되어 미숙한 사랑과 불행·고통으로 이어집니다.' },
+  { id: 46, cat: 'concept', type: 'mc', ch: '09 이성관계',
+    q: 'Sternberg의 사랑 유형 중 친밀감과 열정은 있지만 결혼 같은 미래에 대한 약속이나 투신행위가 없는 사랑은?',
+    options: ['낭만적 사랑 (Romantic love)', '동료적 사랑 (Companionate love)', '허구적 사랑 (Fatuous love)', '공허한 사랑 (Empty love)'], answer: 0,
+    exp: '낭만적 사랑 = 친밀감(+) + 열정(+) + 투신(−). 동료적 = 친밀+투신, 허구적 = 열정+투신, 공허한 = 투신만.' },
+  { id: 47, cat: 'concept', type: 'mc', ch: '09 이성관계',
+    q: '실연의 유형과 극복에 관한 설명으로 옳지 않은 것은?',
+    options: ['일방적 실연은 가장 일반적이며 가장 고통스러운 상처를 남긴다', '강요된 실연은 부모 반대·유학·이민 등 외부 요인에 의해 중단되며, 주변이 반대할수록 사랑이 강해지기도 한다', '실연이 더 아픈 경우 중 하나는 거부당한 이유가 자신의 내적 요인(성격·능력)인 경우이다', '실연 극복 마지막 단계에서는 슬픔을 잊기 위해 친밀감 없이도 빠르게 열정과 투신을 쏟아 다른 사람을 만난다'], answer: 3,
+    exp: '실연 극복 5단계의 마지막은 "다른 사람을 만난다. 단, 친밀감 없는 열정과 투신(=허구적 사랑)은 경계한다"입니다!' },
+  { id: 48, cat: 'concept', type: 'mc', ch: '10 성격유형',
+    q: 'MBTI 감각형(S)과 직관형(N)의 차이로 옳지 않은 것은?',
+    options: ['감각형(S)은 현실과 실제 경험을 중시하며 나무를 보려는 경향이 있다', '직관형(N)은 미래의 가능성에 집중하며 숲을 보려는 경향이 있다', '영화를 볼 때 감각형(S)은 등장인물·스토리·장면에 집중한다', '영화를 볼 때 직관형(N)은 사실적인 장면 묘사와 구체적 사건 순서에만 집중한다'], answer: 3,
+    exp: '영화를 볼 때 S(감각형)는 등장인물·스토리·장면에, N(직관형)은 느낌·의미·결말 이후 상상에 집중합니다.' },
+  { id: 49, cat: 'concept', type: 'mc', ch: '10 성격유형',
+    q: 'MBTI의 이론적 배경과 4가지 성격차원(개괄 명칭)에 대한 설명으로 옳지 않은 것은?',
+    options: ['분석심리학자 카를 융의 심리유형이론을 근간으로 Briggs와 Myers가 정립했다', '4가지 성격차원을 조합하여 총 16가지 성격유형으로 나뉜다', '"선천적으로 주목하는 정보의 종류"는 S(감각형)와 N(직관형) 차원을 뜻한다', '판단형(J)은 자유로운 방식을 추구하고 상황 순발력과 융통성이 뛰어나다'], answer: 3,
+    exp: '자유로운 방식·순발력·융통성·재량과 포용성은 인식형(P)의 특징입니다. 판단형(J)은 계획적·조직적, 분명한 목표, 규범 선호, 뚜렷한 기준이 특징입니다.' },
+  { id: 50, cat: 'concept', type: 'mc', ch: '11 디지털 관계',
+    q: '디지털 공간 속에서의 바람직한 자세(4가지)로 옳지 않은 것은?',
+    options: ['디지털 공간은 인간의 만남을 위한 "수단"으로만 이용하는 것이 적합하다', '문자 정보 교환에서는 비언어적 정보가 생략되어 오해가 생길 수 있음을 이해해야 한다', '검증되지 않은 정보를 비판적으로 판단하는 미디어 리터러시를 강화해야 한다', '온라인에 노출된 인간관계는 현실 평가와 무관하므로 공개 설정을 신경 쓸 필요가 없다'], answer: 3,
+    exp: '프라이버시 침해 대비: 민감한 개인정보를 스스로 지키고 공개설정을 구분해야 하며, 외국의 경우 디지털 공간에 노출된 인간관계가 취업 평가와 연결되기도 합니다.' },
+  { id: 51, cat: 'concept', type: 'mc', ch: '11 디지털 관계',
+    q: 'SNS 이용자 유형 중 대다수를 차지하며 모든 연령대의 남녀로 구성되어 예전·현재 친구들과의 관계를 유지하기 위해 이용하는 유형은?',
+    options: ['충실형 (Faithful)', '실용형 (Functional)', '사교형 (Alpha Socialiser)', '관심 유발형 (Attention Seeker)'], answer: 0,
+    exp: '충실형 = 대다수, 관계 구축·유지 / 실용형 = 소수·남성 비율 多, 특정 목적 / 사교형 = 소수, 새로운 사람 / 관심 유발형 = 일부, 사진·상세 프로필 / 추종형 = 많음, 정보·행동 따라하기.' },
+
+  // 📘 개념 다지기 O/X (9문항)
+  { id: 52, cat: 'concept', type: 'ox', ch: '05 대인신념',
+    q: '대인신념에 의한 대인행동 분류에서 수용형과 반항형은 모두 실패의 원인을 타인의 탓으로 돌린다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 강한 자기 × 적대적 타인에 속하는 수용형(불만을 조용히 참음)과 반항형(분노·적개심 적극 표현) 모두 실패를 타인 탓으로 돌립니다.' },
+  { id: 53, cat: 'concept', type: 'ox', ch: '06 대인기술',
+    q: '동양문화권은 서양문화권에 비해 비언어적 문화가 발달하였으며, 친밀감이 높을수록 물리적 거리는 좁아진다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 06장 비언어적 대인기술(공간활용 포함)의 핵심 문장입니다.' },
+  { id: 54, cat: 'concept', type: 'ox', ch: '07 친구관계',
+    q: '친교대상자 선택에서 지나치게 유능하고 완벽한 사람은 항상 더 큰 호감을 얻는다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 일반적으로 유능한 사람을 좋아하지만, 지나치게 유능하고 완벽한 사람은 오히려 위협적으로 느껴집니다.' },
+  { id: 55, cat: 'concept', type: 'ox', ch: '08 가족관계',
+    q: '방임적이고 무관심한 부모 아래에서는 자녀에게 가족 밖의 인간관계가 더 중요해지고, 무계획적·무질서한 행동을 보이기 쉽다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 08장 갈등적 부모자녀관계 유형 중 "방임/무관심한 부모"의 특징입니다.' },
+  { id: 56, cat: 'concept', type: 'ox', ch: '09 이성관계',
+    q: '좋은 이성관계란 갈등이 전혀 발생하지 않는 관계를 의미한다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 좋은 관계는 갈등이 전혀 없는 관계가 아니라, 갈등이 생겼을 때 서로 존중하면서 이야기하고 조율할 수 있는 관계입니다.' },
+  { id: 57, cat: 'concept', type: 'ox', ch: '09 이성관계',
+    q: '연인과의 교제기간이 길어질수록 열정의 강도는 점점 강해진다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 열정은 급속히 발전하지만 교제기간이 길어짐에 따라 강도가 감소합니다(지속성 X).' },
+  { id: 58, cat: 'concept', type: 'ox', ch: '09 이성관계',
+    q: '나-전달법은 상대방의 행동이나 성격을 직접 지적하는 표현 방식이다.',
+    options: ['O', 'X'], answer: 1,
+    exp: '틀렸습니다. 그건 "너-전달법"입니다. 나-전달법은 특정 상황에서 내가 느낀 감정과 원하는 바를 설명하는 표현입니다(갈등 악화 말은 죄책감·불안·방어심을 유발).' },
+  { id: 59, cat: 'concept', type: 'ox', ch: '10 성격유형',
+    q: 'MBTI에서 사고형(T)은 원리원칙을 중시하고 인과관계에 따라 판단하며, 감정형(F)은 상황을 중시하고 좋다/나쁘다로 판단한다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 원본 슬라이드 표현 그대로입니다! T = 사실·분석·객관·이성·원리원칙·인과관계 따라 판단 / F = 감정·공감·원리원칙<상황·좋다/나쁘다로 판단.' },
+  { id: 60, cat: 'concept', type: 'ox', ch: '11 디지털 관계',
+    q: '디지털 공간에서는 인간관계가 쉽게 발전하고 소멸하며, 온라인에서 정체성을 쉽게 바꾸어 자신들만의 집단을 형성해 타 집단을 차별하는 현상이 생길 수 있다.',
+    options: ['O', 'X'], answer: 0,
+    exp: '맞습니다. 디지털 공간의 억제 해제 효과 3가지(실생활 상호작용 감소 / 쉬운 발전·소멸 / 새로운 계층과 차별) 중 핵심 내용입니다.' },
+];
+
+const QMAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
+const TOTAL = QUESTIONS.length;
+const JOKBO_IDS = QUESTIONS.filter(q => q.cat === 'jokbo').map(q => q.id);
+const CONCEPT_IDS = QUESTIONS.filter(q => q.cat === 'concept').map(q => q.id);
+
+const MODE_META = {
+  jokbo: { label: '🔥 족보 필수', chipCls: 'jokbo' },
+  concept: { label: '📘 개념 다지기', chipCls: 'concept' },
+  all: { label: '전체 풀기', chipCls: 'gray' },
+  wrong: { label: '오답 복습', chipCls: '' },
+};
+
+/* ===================== 저장소 ===================== */
+const KEY = 'eduHumanFinalQuiz.v2';
+const DEFAULTS = { wrong: {}, best: {}, last: null, shuffle: true, theme: null };
+function load() {
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      return Object.assign({}, DEFAULTS, parsed, {
+        wrong: parsed.wrong || {},
+        best: (parsed.best && typeof parsed.best === 'object' && !('score' in parsed.best)) ? parsed.best : {},
+      });
+    }
+  } catch (e) {}
+  return { wrong: {}, best: {}, last: null, shuffle: true, theme: null };
+}
+let store = load();
+function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
+const wrongIds = (filter = 'all') => Object.keys(store.wrong).map(Number).filter(id => QMAP[id] && (filter === 'all' || QMAP[id].cat === filter));
+
+/* ===================== 상태 ===================== */
+let tab = 'quiz';
+let wrongFilter = 'all';
+let sess = null; // { mode, list:[{id, order}], idx, score, answered, picked, wrongs:[], rightByCat:{}, totalByCat:{}, finished }
+
+const $app = document.getElementById('app');
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const shuffleArr = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const NUMS = ['①', '②', '③', '④'];
+const catBadge = cat => cat === 'jokbo' ? '<span class="chip jokbo">🔥 족보 필수</span>' : '<span class="chip concept">📘 개념 다지기</span>';
+
+/* ===================== 테마 ===================== */
+function applyTheme() {
+  const t = store.theme || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+  document.documentElement.dataset.theme = t;
+  document.getElementById('themeBtn').textContent = t === 'dark' ? '☀️' : '🌙';
+  document.querySelector('meta[name="theme-color"]').content = t === 'dark' ? '#0c0a09' : '#f5f5f4';
+}
+document.getElementById('themeBtn').onclick = () => {
+  store.theme = document.documentElement.dataset.theme === 'dark' ? 'light' : 'dark';
+  save(); applyTheme();
+};
+
+/* ===================== 세션 ===================== */
+function startSession(mode, ids) {
+  if (!ids) {
+    if (mode === 'jokbo') ids = JOKBO_IDS.slice();
+    else if (mode === 'concept') ids = CONCEPT_IDS.slice();
+    else if (mode === 'wrong') ids = wrongIds(wrongFilter);
+    else ids = QUESTIONS.map(q => q.id);
+  }
+  if (!ids.length) return;
+  if (store.shuffle) ids = shuffleArr(ids);
+  const list = ids.map(id => {
+    const q = QMAP[id];
+    const base = q.options.map((_, i) => i);
+    return { id, order: (store.shuffle && q.type === 'mc') ? shuffleArr(base) : base };
+  });
+  const totalByCat = { jokbo: 0, concept: 0 };
+  ids.forEach(id => totalByCat[QMAP[id].cat]++);
+  sess = { mode, list, idx: 0, score: 0, answered: false, picked: null, wrongs: [], rightByCat: { jokbo: 0, concept: 0 }, totalByCat, finished: false };
+  tab = 'quiz'; render(); scrollTop();
+}
+
+function choose(displayIdx) {
+  if (!sess || sess.answered) return;
+  const item = sess.list[sess.idx], q = QMAP[item.id];
+  const correct = item.order[displayIdx] === q.answer;
+  sess.answered = true; sess.picked = displayIdx;
+  if (correct) {
+    sess.score++;
+    sess.rightByCat[q.cat]++;
+    if (sess.mode === 'wrong') delete store.wrong[q.id];
+  } else {
+    store.wrong[q.id] = (store.wrong[q.id] || 0) + 1;
+    sess.wrongs.push(q.id);
+  }
+  save(); render();
+  const fb = document.querySelector('.feedback');
+  if (fb) setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+function next() {
+  if (!sess) return;
+  if (sess.idx < sess.list.length - 1) {
+    sess.idx++; sess.answered = false; sess.picked = null; render(); scrollTop();
+  } else finish();
+}
+
+function finish() {
+  sess.finished = true;
+  const total = sess.list.length;
+  sess.newBest = false;
+  if (sess.mode === 'all' || sess.mode === 'jokbo' || sess.mode === 'concept') {
+    const prev = store.best[sess.mode];
+    if (!prev || sess.score > prev.score) {
+      store.best[sess.mode] = { score: sess.score, total, date: new Date().toISOString() };
+      sess.newBest = true;
+    }
+  }
+  store.last = { score: sess.score, total, mode: sess.mode, date: new Date().toISOString() };
+  save(); render(); scrollTop();
+}
+
+function quit() {
+  confirmModal('퀴즈를 그만둘까요?', '지금까지 틀린 문제는 오답 노트에 저장되어 있어요.', '그만두기', () => { sess = null; render(); scrollTop(); });
+}
+
+/* ===================== 렌더링 ===================== */
+function render() {
+  document.getElementById('tabQuiz').classList.toggle('active', tab === 'quiz');
+  document.getElementById('tabWrong').classList.toggle('active', tab === 'wrong');
+  const n = wrongIds('all').length, badge = document.getElementById('wrongBadge');
+  badge.hidden = n === 0; badge.textContent = n;
+  if (tab === 'wrong') return renderWrong();
+  if (!sess) return renderHome();
+  if (sess.finished) return renderResult();
+  renderQuestion();
+}
+
+function bestText(mode) {
+  const b = store.best[mode];
+  return b ? `최고 ${b.score}/${b.total}` : '도전 전';
+}
+
+function renderHome() {
+  const n = wrongIds('all').length;
+  const bestAll = store.best.all ? `${store.best.all.score}<small style="font-size:13px">/${store.best.all.total}</small>` : '–';
+  const last = store.last ? `${store.last.score}<small style="font-size:13px">/${store.last.total}</small>` : '–';
+  const mcCnt = QUESTIONS.filter(q => q.type === 'mc').length;
+  const oxCnt = QUESTIONS.filter(q => q.type === 'ox').length;
+
+  $app.innerHTML = `
+    <div class="card hero">
+      <div class="chips"><span class="chip">1502-001</span><span class="chip gray">기말 05~11장</span><span class="chip gray">총 ${TOTAL}문항</span></div>
+      <h2>기말고사 대비 퀴즈</h2>
+      <div class="muted">객관식 ${mcCnt}문항(70%) · O/X ${oxCnt}문항(30%)<br>족보 필수와 개념 다지기를 나눠서 집중 복습하세요.</div>
+      <div class="stats">
+        <div class="stat"><b>${bestAll}</b><small>전체 최고</small></div>
+        <div class="stat"><b>${last}</b><small>최근 점수</small></div>
+        <div class="stat"><b>${n}</b><small>오답 노트</small></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="switch-row">
+        <div class="label"><b>🔀 랜덤 셔플</b><span class="muted">문제 순서와 객관식 보기 순서를 섞어요</span></div>
+        <label class="switch"><input type="checkbox" id="shuffleSw" ${store.shuffle ? 'checked' : ''}><span class="slider"></span></label>
+      </div>
+    </div>
+
+    <div class="mode-grid">
+      <button class="mode-btn m-jokbo" id="startJokbo">
+        <div class="m-left">
+          <span class="m-title">🔥 족보 필수</span>
+          <span class="m-desc">기출 반복 핵심 · 시험 직전 필수 암기</span>
+        </div>
+        <div class="m-right">
+          <span class="m-cnt">${JOKBO_IDS.length}문제</span>
+          <span class="m-best">${bestText('jokbo')}</span>
+        </div>
+      </button>
+
+      <button class="mode-btn m-concept" id="startConcept">
+        <div class="m-left">
+          <span class="m-title">📘 개념 다지기</span>
+          <span class="m-desc">세부 이론·도입부·보강 내용 완벽 대비</span>
+        </div>
+        <div class="m-right">
+          <span class="m-cnt">${CONCEPT_IDS.length}문제</span>
+          <span class="m-best">${bestText('concept')}</span>
+        </div>
+      </button>
+
+      <button class="mode-btn m-all" id="startAll">
+        <div class="m-left">
+          <span class="m-title">▶ 전체 풀기</span>
+          <span class="m-desc">족보 필수 + 개념 다지기 실전 모의고사</span>
+        </div>
+        <div class="m-right">
+          <span class="m-cnt">${TOTAL}문제</span>
+          <span class="m-best">${bestText('all')}</span>
+        </div>
+      </button>
+
+      <button class="btn secondary" id="startWrong" ${n ? '' : 'disabled'}>📒 오답만 다시 풀기 (${n})</button>
+    </div>
+    <p class="muted center" style="margin-top:14px">오답 모드에서 맞힌 문제는 오답 노트에서 자동으로 빠져요.</p>`;
+
+  document.getElementById('shuffleSw').onchange = e => { store.shuffle = e.target.checked; save(); };
+  document.getElementById('startJokbo').onclick = () => startSession('jokbo');
+  document.getElementById('startConcept').onclick = () => startSession('concept');
+  document.getElementById('startAll').onclick = () => startSession('all');
+  document.getElementById('startWrong').onclick = () => { wrongFilter = 'all'; startSession('wrong'); };
+}
+
+function renderQuestion() {
+  const item = sess.list[sess.idx], q = QMAP[item.id], total = sess.list.length;
+  const pct = ((sess.idx + (sess.answered ? 1 : 0)) / total) * 100;
+  const meta = MODE_META[sess.mode] || MODE_META.all;
+  const cls = di => {
+    if (!sess.answered) return '';
+    const isAns = item.order[di] === q.answer;
+    if (isAns) return 'correct';
+    if (di === sess.picked) return 'wrong';
+    return 'dim';
+  };
+  let optsHtml;
+  if (q.type === 'ox') {
+    optsHtml = `<div class="ox">${item.order.map((oi, di) => `
+      <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''} aria-label="${q.options[oi]}">
+        <span class="big ${oi === 0 ? 'o' : 'x'}">${oi === 0 ? 'O' : 'X'}</span><small>${oi === 0 ? '맞다' : '틀리다'}</small>
+      </button>`).join('')}</div>`;
+  } else {
+    optsHtml = `<div class="options">${item.order.map((oi, di) => `
+      <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''}>
+        <span class="no">${di + 1}</span><span>${esc(q.options[oi])}</span>
+      </button>`).join('')}</div>`;
+  }
+  let fb = '';
+  if (sess.answered) {
+    const ok = item.order[sess.picked] === q.answer;
+    const ansDisp = item.order.indexOf(q.answer);
+    const ansText = q.type === 'ox' ? q.options[q.answer] : `${NUMS[ansDisp]} ${q.options[q.answer]}`;
+    fb = `<div class="feedback ${ok ? 'ok' : 'bad'}">
+        <div class="title">${ok ? '⭕ 정답이에요!' : '❌ 틀렸어요'}</div>
+        ${ok ? '' : `<div class="ans">정답: ${esc(ansText)}</div>`}
+        <div class="exp">💡 ${esc(q.exp)}</div>
+        ${ok && sess.mode === 'wrong' ? '<div class="note">✔ 오답 노트에서 뺐어요</div>' : ''}
+        ${!ok ? '<div class="note">📒 오답 노트에 저장했어요</div>' : ''}
+      </div>
+      <button class="btn primary" id="nextBtn">${sess.idx < total - 1 ? '다음 문제 →' : '🏁 결과 보기'}</button>`;
+  }
+  $app.innerHTML = `
+    <div class="quiz-top">
+      <button class="link-btn" id="quitBtn">✕ 그만두기</button>
+      <span class="chip ${meta.chipCls}">${meta.label}</span>
+      <span class="count">${sess.idx + 1}<span> / ${total}</span></span>
+    </div>
+    <div class="progress" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
+    <div class="card">
+      <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span><span class="chip gray">${q.type === 'ox' ? 'O / X' : '객관식'}</span></div>
+      <div class="question">Q${sess.idx + 1}. ${esc(q.q)}</div>
+      ${optsHtml}
+      ${fb}
+    </div>`;
+  $app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
+  document.getElementById('quitBtn').onclick = quit;
+  const nb = document.getElementById('nextBtn'); if (nb) nb.onclick = next;
+}
+
+function renderResult() {
+  const total = sess.list.length, pct = Math.round((sess.score / total) * 100);
+  const msg = pct === 100 ? '완벽해요! 이대로 시험 보면 A+ 🎉' : pct >= 80 ? '아주 좋아요! 틀린 것만 다시 보면 완성 💪' : pct >= 60 ? '절반은 넘었어요. 오답 노트로 복습해요 📒' : '괜찮아요! 오답 해설 보고 다시 도전해요 🔥';
+  const color = pct >= 80 ? 'var(--ok)' : pct >= 60 ? 'var(--primary)' : 'var(--bad)';
+  const uniq = [...new Set(sess.wrongs)];
+  const meta = MODE_META[sess.mode] || MODE_META.all;
+  const best = store.best[sess.mode];
+  const showSplit = sess.totalByCat.jokbo > 0 && sess.totalByCat.concept > 0;
+  $app.innerHTML = `
+    <div class="card center">
+      ${sess.newBest ? '<div class="badge-new">🏆 최고 점수 갱신!</div>' : ''}
+      <div class="chips" style="justify-content:center;margin-bottom:6px"><span class="chip ${meta.chipCls}">${meta.label}</span></div>
+      <div class="score-ring" style="background: conic-gradient(${color} ${pct * 3.6}deg, var(--line) 0)">
+        <div class="inner"><div><b>${sess.score}<span style="font-size:18px;color:var(--sub)">/${total}</span></b><span class="muted">${pct}점</span></div></div>
+      </div>
+      <div style="font-weight:800;font-size:17px">${msg}</div>
+      <div class="muted" style="margin-top:6px">${best ? `이 모드 최고 ${best.score}/${best.total}` : '오답 복습 모드'} · 이번에 틀린 문제 ${uniq.length}개</div>
+      ${showSplit ? `<div class="split-stats">
+        <div class="split-box"><small>🔥 족보 필수</small><b style="color:var(--jokbo)">${sess.rightByCat.jokbo} / ${sess.totalByCat.jokbo}</b></div>
+        <div class="split-box"><small>📘 개념 다지기</small><b style="color:var(--concept)">${sess.rightByCat.concept} / ${sess.totalByCat.concept}</b></div>
+      </div>` : ''}
+    </div>
+    ${uniq.length ? `<div class="card"><b>이번에 틀린 문제</b>${uniq.map(id => `<div class="muted" style="margin-top:10px">${catBadge(QMAP[id].cat)}<div style="margin-top:4px;color:var(--text);font-weight:600">• ${esc(QMAP[id].q)}</div><span style="color:var(--ok);font-weight:700">→ 정답: ${esc(QMAP[id].options[QMAP[id].answer])}</span></div>`).join('')}</div>` : ''}
+    ${uniq.length ? `<button class="btn primary" id="retryWrong">🔁 방금 틀린 ${uniq.length}문제 다시 풀기</button>` : ''}
+    <button class="btn ${uniq.length ? 'secondary' : 'primary'}" id="retrySame">▶ 같은 모드 다시 풀기</button>
+    <button class="btn ghost" id="homeBtn">처음 화면으로</button>`;
+  const rw = document.getElementById('retryWrong'); if (rw) rw.onclick = () => startSession('wrong', uniq.filter(id => store.wrong[id]));
+  document.getElementById('retrySame').onclick = () => startSession(sess.mode === 'wrong' ? 'all' : sess.mode);
+  document.getElementById('homeBtn').onclick = () => { sess = null; render(); scrollTop(); };
+}
+
+function renderWrong() {
+  const allCnt = wrongIds('all').length;
+  const jokboCnt = wrongIds('jokbo').length;
+  const conceptCnt = wrongIds('concept').length;
+  if (!allCnt) {
+    $app.innerHTML = `<div class="card empty"><div class="em">🎉</div><b>오답 노트가 비어 있어요</b><p>퀴즈에서 틀린 문제는 여기에 자동으로 모여요.</p></div>
+      <button class="btn primary" id="goQuiz">퀴즈 풀러 가기</button>`;
+    document.getElementById('goQuiz').onclick = () => { tab = 'quiz'; render(); };
+    return;
+  }
+  const ids = wrongIds(wrongFilter).sort((a, b) => store.wrong[b] - store.wrong[a] || a - b);
+  $app.innerHTML = `
+    <div class="card">
+      <div class="wn-head"><div><b style="font-size:18px">📒 오답 노트</b><div class="muted">총 ${allCnt}개 · 많이 틀린 순서</div></div></div>
+      <div class="pills">
+        <button class="pill ${wrongFilter === 'all' ? 'active' : ''}" data-wf="all">전체 (${allCnt})</button>
+        <button class="pill jokbo ${wrongFilter === 'jokbo' ? 'active' : ''}" data-wf="jokbo">🔥 족보 (${jokboCnt})</button>
+        <button class="pill concept ${wrongFilter === 'concept' ? 'active' : ''}" data-wf="concept">📘 개념 (${conceptCnt})</button>
+      </div>
+      <button class="btn primary" id="wrongStart" ${ids.length ? '' : 'disabled'}>🔁 선택한 오답 다시 풀기 (${ids.length})</button>
+    </div>
+    ${ids.length ? ids.map(id => { const q = QMAP[id]; return `
+      <div class="card wn-item">
+        <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span><span class="chip gray">${q.type === 'ox' ? 'O / X' : '객관식'}</span></div>
+        <div class="q">${esc(q.q)}</div>
+        <div class="a">✔ 정답: ${esc(q.options[q.answer])}</div>
+        <div class="e">${esc(q.exp)}</div>
+        <div class="wn-foot"><span class="muted">❌ ${store.wrong[id]}번 틀림</span><button class="small-btn" data-del="${id}">외웠어요 ✓</button></div>
+      </div>`; }).join('') : `<div class="card empty"><p>이 분류에는 틀린 문제가 없어요 ✨</p></div>`}
+    <button class="btn ghost" id="clearWrong">오답 기록 모두 지우기</button>`;
+  $app.querySelectorAll('[data-wf]').forEach(b => b.onclick = () => { wrongFilter = b.dataset.wf; render(); });
+  document.getElementById('wrongStart').onclick = () => startSession('wrong');
+  $app.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { delete store.wrong[b.dataset.del]; save(); render(); });
+  document.getElementById('clearWrong').onclick = () => confirmModal('오답 기록을 모두 지울까요?', '최고 점수는 그대로 남아요.', '모두 지우기', () => { store.wrong = {}; save(); render(); });
+}
+
+/* ===================== 공통 ===================== */
+function confirmModal(title, desc, okText, onOk) {
+  const bg = document.createElement('div');
+  bg.className = 'modal-bg';
+  bg.innerHTML = `<div class="modal" role="dialog"><h3>${esc(title)}</h3><p class="muted">${esc(desc)}</p>
+    <button class="btn primary" data-ok>${esc(okText)}</button><button class="btn ghost" data-cancel>취소</button></div>`;
+  document.body.appendChild(bg);
+  const close = () => bg.remove();
+  bg.onclick = e => { if (e.target === bg) close(); };
+  bg.querySelector('[data-cancel]').onclick = close;
+  bg.querySelector('[data-ok]').onclick = () => { close(); onOk(); };
+}
+function scrollTop() { window.scrollTo({ top: 0 }); }
+
+document.querySelectorAll('nav.tabs button').forEach(b => b.onclick = () => { tab = b.dataset.tab; render(); scrollTop(); });
+matchMedia('(prefers-color-scheme: dark)').addEventListener?.('change', () => { if (!store.theme) applyTheme(); });
+
+applyTheme();
+render();
+</script>
+</body>
+</html>
