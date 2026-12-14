@@ -5,13 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#f5f5f4">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<title>교육과인간 기말 퀴즈 (60문항)</title>
+<title>교육과인간 기말 퀴즈 (80문항)</title>
 <style>
   :root {
     --bg: #f5f5f4; --card: #ffffff; --text: #1c1917; --sub: #78716c; --line: #e7e5e4;
     --primary: #ea580c; --primary-soft: #ffedd5; --primary-text: #ffffff;
     --jokbo: #dc2626; --jokbo-soft: #fee2e2;
     --concept: #2563eb; --concept-soft: #dbeafe;
+    --subj: #7c3aed; --subj-soft: #ede9fe;
     --ok: #16a34a; --ok-soft: #dcfce7; --bad: #dc2626; --bad-soft: #fee2e2;
     --opt: #fafaf9; --shadow: 0 2px 10px rgba(0,0,0,.06);
     --tabh: 64px;
@@ -21,6 +22,7 @@
     --primary: #fb923c; --primary-soft: #3a2314; --primary-text: #1c1917;
     --jokbo: #f87171; --jokbo-soft: #3b1515;
     --concept: #60a5fa; --concept-soft: #172554;
+    --subj: #a78bfa; --subj-soft: #2e1065;
     --ok: #4ade80; --ok-soft: #12301d; --bad: #f87171; --bad-soft: #3b1515;
     --opt: #24201d; --shadow: 0 2px 10px rgba(0,0,0,.4);
   }
@@ -32,7 +34,8 @@
     min-height: 100vh; min-height: 100dvh; word-break: keep-all; overflow-wrap: anywhere;
     transition: background .2s, color .2s;
   }
-  button { font: inherit; color: inherit; touch-action: manipulation; cursor: pointer; }
+  button, input, textarea { font: inherit; color: inherit; }
+  button { touch-action: manipulation; cursor: pointer; }
 
   /* Header */
   header {
@@ -55,20 +58,21 @@
   .chip { display: inline-flex; align-items: center; font-size: 12.5px; font-weight: 700; padding: 3px 10px; border-radius: 999px; background: var(--primary-soft); color: var(--primary); }
   .chip.jokbo { background: var(--jokbo-soft); color: var(--jokbo); }
   .chip.concept { background: var(--concept-soft); color: var(--concept); }
+  .chip.subj { background: var(--subj-soft); color: var(--subj); }
   .chip.gray { background: var(--opt); color: var(--sub); border: 1px solid var(--line); }
 
   /* Buttons */
   .btn {
     display: flex; align-items: center; justify-content: center; gap: 6px;
-    width: 100%; min-height: 56px; border-radius: 14px; border: none;
-    font-size: 16.5px; font-weight: 800; padding: 14px 16px; margin-top: 10px;
+    width: 100%; min-height: 54px; border-radius: 14px; border: none;
+    font-size: 16.5px; font-weight: 800; padding: 13px 16px; margin-top: 10px;
   }
   .btn.primary { background: var(--primary); color: var(--primary-text); }
-  .btn.jokbo-btn { background: var(--jokbo); color: #ffffff; }
-  [data-theme="dark"] .btn.jokbo-btn { color: #1c1917; }
-  .btn.concept-btn { background: var(--concept); color: #ffffff; }
-  [data-theme="dark"] .btn.concept-btn { color: #0c0a09; }
   .btn.secondary { background: var(--primary-soft); color: var(--primary); }
+  .btn.ok-btn { background: var(--ok); color: #ffffff; }
+  [data-theme="dark"] .btn.ok-btn { color: #052e16; }
+  .btn.bad-btn { background: var(--bad); color: #ffffff; }
+  [data-theme="dark"] .btn.bad-btn { color: #2a0a0a; }
   .btn.ghost { background: transparent; border: 1.5px solid var(--line); color: var(--sub); font-weight: 700; }
   .btn:disabled { opacity: .4; cursor: not-allowed; }
   .btn:active:not(:disabled) { transform: scale(.98); }
@@ -84,6 +88,7 @@
   .mode-btn:active:not(:disabled) { transform: scale(.985); }
   .mode-btn:disabled { opacity: .42; cursor: not-allowed; }
   .mode-btn.m-jokbo { border-color: var(--jokbo); background: var(--jokbo-soft); }
+  .mode-btn.m-subj { border-color: var(--subj); background: var(--subj-soft); }
   .mode-btn.m-concept { border-color: var(--concept); background: var(--concept-soft); }
   .mode-btn.m-all { border-color: var(--primary); background: var(--primary); color: var(--primary-text); }
   .mode-btn .m-left { min-width: 0; }
@@ -93,6 +98,7 @@
   .mode-btn .m-right { flex-shrink: 0; text-align: right; }
   .mode-btn .m-cnt { font-size: 14px; font-weight: 800; padding: 4px 10px; border-radius: 999px; background: var(--card); color: var(--text); display: inline-block; }
   .mode-btn.m-jokbo .m-cnt { color: var(--jokbo); }
+  .mode-btn.m-subj .m-cnt { color: var(--subj); }
   .mode-btn.m-concept .m-cnt { color: var(--concept); }
   .mode-btn.m-all .m-cnt { background: rgba(255,255,255,.22); color: var(--primary-text); }
   .mode-btn .m-best { display: block; font-size: 11.5px; color: var(--sub); margin-top: 3px; font-weight: 700; }
@@ -115,14 +121,15 @@
   .switch input:checked + .slider::before { transform: translateX(24px); }
 
   /* Filter pills */
-  .pills { display: flex; gap: 8px; margin: 12px 0 2px; flex-wrap: wrap; }
+  .pills { display: flex; gap: 6px; margin: 12px 0 2px; flex-wrap: wrap; }
   .pill {
-    min-height: 40px; padding: 6px 13px; border-radius: 999px; font-size: 14px; font-weight: 700;
+    min-height: 40px; padding: 6px 12px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
     border: 1.5px solid var(--line); background: var(--opt); color: var(--sub);
   }
   .pill.active { border-color: var(--primary); background: var(--primary-soft); color: var(--primary); }
   .pill.active.jokbo { border-color: var(--jokbo); background: var(--jokbo-soft); color: var(--jokbo); }
   .pill.active.concept { border-color: var(--concept); background: var(--concept-soft); color: var(--concept); }
+  .pill.active.subj { border-color: var(--subj); background: var(--subj-soft); color: var(--subj); }
 
   /* Quiz */
   .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
@@ -156,13 +163,37 @@
   [data-theme="dark"] .ox .opt .big.o { color: #60a5fa; }
   .ox .opt small { color: var(--sub); font-size: 13px; }
 
+  /* Subjective inputs (font-size >= 16px prevents iOS auto-zoom) */
+  .subj-box { margin-top: 16px; }
+  .text-input, .essay-input {
+    width: 100%; border: 2px solid var(--line); border-radius: 14px; background: var(--opt);
+    padding: 14px; font-size: 16.5px; line-height: 1.5; outline: none; transition: border-color .15s;
+  }
+  .text-input:focus, .essay-input:focus { border-color: var(--primary); background: var(--card); }
+  .text-input:disabled, .essay-input:disabled { opacity: .82; }
+  .essay-input { min-height: 132px; resize: vertical; }
+  .hint-line { font-size: 13px; color: var(--sub); margin-top: 6px; }
+
+  /* Essay keyword check & model answer */
+  .model-box {
+    border-radius: 14px; padding: 14px 16px; margin-top: 14px; scroll-margin-top: 76px;
+    border: 2px solid var(--subj); background: var(--subj-soft); animation: pop .25s ease-out;
+  }
+  .model-box .m-head { font-weight: 900; font-size: 16px; color: var(--subj); margin-bottom: 8px; }
+  .model-box .m-body { font-size: 15px; line-height: 1.6; white-space: pre-line; background: var(--card); padding: 12px; border-radius: 10px; border: 1px solid var(--line); }
+  .kw-wrap { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 4px; }
+  .kw { font-size: 12.5px; font-weight: 700; padding: 3px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--sub); }
+  .kw.hit { border-color: var(--ok); background: var(--ok-soft); color: var(--ok); }
+  .self-grade { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+  .self-grade .btn { margin-top: 0; font-size: 15px; min-height: 54px; padding: 12px 10px; }
+
   .feedback { border-radius: 14px; padding: 14px 16px; margin-top: 16px; border: 2px solid; animation: pop .25s ease-out; }
   .feedback.ok { border-color: var(--ok); background: var(--ok-soft); }
   .feedback.bad { border-color: var(--bad); background: var(--bad-soft); }
   .feedback .title { font-weight: 900; font-size: 18px; margin-bottom: 4px; }
   .feedback.ok .title { color: var(--ok); }
   .feedback.bad .title { color: var(--bad); }
-  .feedback .ans { font-weight: 700; margin-bottom: 6px; font-size: 15.5px; }
+  .feedback .ans { font-weight: 700; margin-bottom: 6px; font-size: 15.5px; white-space: pre-line; }
   .feedback .exp { font-size: 15px; line-height: 1.55; }
   .feedback .note { font-size: 13px; color: var(--sub); margin-top: 6px; }
   @keyframes pop { from { transform: translateY(6px); opacity: 0; } to { transform: none; opacity: 1; } }
@@ -181,7 +212,7 @@
   /* Wrong note */
   .wn-head { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
   .wn-item .q { font-weight: 800; margin: 8px 0 6px; font-size: 16px; }
-  .wn-item .a { color: var(--ok); font-weight: 700; font-size: 15px; }
+  .wn-item .a { color: var(--ok); font-weight: 700; font-size: 14.5px; white-space: pre-line; }
   .wn-item .e { font-size: 14.5px; margin-top: 4px; color: var(--sub); }
   .wn-foot { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
   .small-btn { min-height: 40px; padding: 8px 14px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--opt); font-size: 14px; font-weight: 700; }
@@ -225,13 +256,13 @@
 <script>
 /* =========================================================
    문제 데이터 — 교육과인간(1502-001) 기말 범위 05~11장
-   총 60문항 = 객관식 42 (70%) + O/X 18 (30%)
-   cat: 'jokbo' (🔥 족보 필수 30) / 'concept' (📘 개념 다지기 30)
-   answer: options 배열의 정답 인덱스 (OX는 0=O, 1=X)
+   총 80문항 = 객관식 42 + O/X 18 + 단답형 10 + 약술형 10
+   cat: 'jokbo' (🔥 족보 필수 46) / 'concept' (📘 개념 다지기 34)
+   type: 'mc' | 'ox' | 'short' | 'essay'
    ========================================================= */
 const QUESTIONS = [
   // =========================================================
-  // 🔥 족보 필수 (30문항: 객관식 21 + O/X 9)
+  // 🔥 족보 필수 — 객관식 21 + O/X 9 (30문항)
   // =========================================================
   { id: 1, cat: 'jokbo', type: 'mc', ch: '05 대인신념',
     q: '다음 중 부적응적 대인신념의 3가지 유형에 해당하지 않는 것은?',
@@ -318,7 +349,6 @@ const QUESTIONS = [
     options: ['보안 염려형 (Concerned about Safety)', '무경험형 (Technically Inexperienced)', '합리적 거부형 (Intellectual Rejects)', '충실형 (Faithful)'], answer: 2,
     exp: '보안 염려형·무경험형은 주로 고연령층이고, 합리적 거부형(무관심·시간 낭비)은 연령대 구분이 거의 없습니다(족보 3회 연속 출제!). 충실형은 이용자 유형입니다.' },
 
-  // 🔥 족보 필수 O/X (9문항)
   { id: 22, cat: 'jokbo', type: 'ox', ch: '05 대인신념',
     q: '인간관계 대상인 타인에 대한 신념은 "인간관"이다.',
     options: ['O', 'X'], answer: 0,
@@ -357,7 +387,7 @@ const QUESTIONS = [
     exp: '틀렸습니다(F). 족보 3회 연속 기출! 합리적 거부형은 연령대 구분이 거의 없고, 고연령층은 보안 염려형과 무경험형입니다.' },
 
   // =========================================================
-  // 📘 개념 다지기 (30문항: 객관식 21 + O/X 9)
+  // 📘 개념 다지기 — 객관식 21 + O/X 9 (30문항)
   // =========================================================
   { id: 31, cat: 'concept', type: 'mc', ch: '05 대인신념',
     q: '부적응적 대인신념 중 "왜곡된 대인신념"이 형성되는 근거로 옳게 짝지어진 것은?',
@@ -444,7 +474,6 @@ const QUESTIONS = [
     options: ['충실형 (Faithful)', '실용형 (Functional)', '사교형 (Alpha Socialiser)', '관심 유발형 (Attention Seeker)'], answer: 0,
     exp: '충실형 = 대다수, 관계 구축·유지 / 실용형 = 소수·남성 비율 多, 특정 목적 / 사교형 = 소수, 새로운 사람 / 관심 유발형 = 일부, 사진·상세 프로필 / 추종형 = 많음, 정보·행동 따라하기.' },
 
-  // 📘 개념 다지기 O/X (9문항)
   { id: 52, cat: 'concept', type: 'ox', ch: '05 대인신념',
     q: '대인신념에 의한 대인행동 분류에서 수용형과 반항형은 모두 실패의 원인을 타인의 탓으로 돌린다.',
     options: ['O', 'X'], answer: 0,
@@ -481,50 +510,245 @@ const QUESTIONS = [
     q: '디지털 공간에서는 인간관계가 쉽게 발전하고 소멸하며, 온라인에서 정체성을 쉽게 바꾸어 자신들만의 집단을 형성해 타 집단을 차별하는 현상이 생길 수 있다.',
     options: ['O', 'X'], answer: 0,
     exp: '맞습니다. 디지털 공간의 억제 해제 효과 3가지(실생활 상호작용 감소 / 쉬운 발전·소멸 / 새로운 계층과 차별) 중 핵심 내용입니다.' },
+
+  // =========================================================
+  // ✏️ 단답형 (10문항: 족보 필수 8 + 개념 다지기 2) — 자동 채점
+  // =========================================================
+  { id: 61, cat: 'jokbo', type: 'short', ch: '05 대인신념',
+    q: '인간관계의 대상인 타인에 대한 신념을 무엇이라고 하는가?',
+    placeholder: '3글자 용어를 입력하세요',
+    accepts: ['인간관'], displayAns: '인간관',
+    exp: '대인신념의 3영역: 인간관계에 대한 신념 / 자기 자신에 대한 신념(=자기개념) / 타인에 대한 신념(=인간관).' },
+  { id: 62, cat: 'jokbo', type: 'short', ch: '05 대인신념',
+    q: '부적응적 대인신념의 3가지 유형을 모두 쓰시오. (순서 무관, 쉼표나 띄어쓰기로 구분)',
+    placeholder: '예: 부정적, 왜곡된, 경직된',
+    terms: [['부정적', '부정적인'], ['왜곡된', '왜곡'], ['경직된', '경직']],
+    displayAns: '부정적인 대인신념, 왜곡된 대인신념, 경직된 대인신념',
+    exp: '족보 3회 연속 단답형 기출! 3가지 용어(부정적 / 왜곡된 / 경직된)를 정확히 써야 합니다.' },
+  { id: 63, cat: 'jokbo', type: 'short', ch: '08 가족관계',
+    q: '"가족원 상호간의 정서적 유대감과 가족원 개인이 경험하는 자율성의 정도"를 뜻하는 용어는?',
+    placeholder: '용어를 입력하세요 (띄어쓰기 무관)',
+    accepts: ['가족응집력', '응집력'], displayAns: '가족 응집력',
+    exp: '족보 3회 연속 단답형 기출! "변화에 적응하는 능력"은 가족 적응력이니 정확히 구분하세요.' },
+  { id: 64, cat: 'jokbo', type: 'short', ch: '08 가족관계',
+    q: '가족 응집력 유형 중 가족 간 정서적 유대나 친밀감이 거의 없고(서로 무관심) 각자의 자율성과 개성이 강한 역기능적 가족은?',
+    placeholder: '○○○○가족',
+    accepts: ['과잉분리가족', '과잉분리'], displayAns: '과잉분리가족',
+    exp: '족보 단답형 기출! 속박가족(역기능) – 연결가족 – 분리가족 – 과잉분리가족(역기능).' },
+  { id: 65, cat: 'jokbo', type: 'short', ch: '08 가족관계',
+    q: '가족 응집력 유형 중 가족원 상호 간 지나치게 밀착되어 개인의 자율성과 독립성이 결여된 역기능적 가족은?',
+    placeholder: '○○가족',
+    accepts: ['속박가족', '속박'], displayAns: '속박가족',
+    exp: '과잉분리가족의 반대 극단인 역기능적 가족 유형이 바로 "속박가족"입니다.' },
+  { id: 66, cat: 'jokbo', type: 'short', ch: '09 이성관계',
+    q: 'Sternberg의 사랑의 8가지 유형 중 친밀감과 투신 없이 "열정"만 있는 사랑은?',
+    placeholder: '사랑 유형을 입력하세요',
+    accepts: ['짝사랑', 'infatuation'], displayAns: '짝사랑 (Infatuation)',
+    exp: '첫눈에 반해 뜨거운 감정을 느끼지만 말 한 번 못 걸고 혼자 가슴앓이하는 사랑입니다. 낭만적 사랑(친밀+열정)과 헷갈리지 마세요!' },
+  { id: 67, cat: 'jokbo', type: 'short', ch: '09 이성관계',
+    q: '열정을 느껴 투신행위(약혼·결혼)를 하지만 친밀감이 형성되지 못한, 흔히 "헐리우드식 사랑"이라 불리는 유형은?',
+    placeholder: '○○○ 사랑',
+    accepts: ['허구적사랑', '허구적', 'fatuouslove'], displayAns: '허구적 사랑 (Fatuous love)',
+    exp: '친밀감(−) + 열정(+) + 투신(+). 만난 지 며칠 만에 약혼하고 보름 만에 결혼하는 식의 사랑입니다.' },
+  { id: 68, cat: 'jokbo', type: 'short', ch: '11 디지털 관계',
+    q: 'SNS 비이용자 유형 중 SNS에 무관심하거나 시간 낭비라고 여기며 "연령대 구분이 거의 없는" 유형은?',
+    placeholder: '○○○ ○○○',
+    accepts: ['합리적거부형', 'intellectualrejects'], displayAns: '합리적 거부형 (Intellectual Rejects)',
+    exp: '보안 염려형·무경험형은 주로 고연령층, 합리적 거부형은 연령대 구분이 거의 없습니다(족보 3회 출제!).' },
+  { id: 69, cat: 'concept', type: 'short', ch: '05 대인신념',
+    q: '대인신념의 영역 중 인간관계의 주체인 "자기 자신"에 대한 신념을 무엇이라고 하는가?',
+    placeholder: '4글자 용어를 입력하세요',
+    accepts: ['자기개념'], displayAns: '자기개념',
+    exp: '자기개념은 대인관계에 영향을 미치는 매우 중요한 심리적 요인으로, 물질적·심리적·사회적 자기의 다측면적 구조를 지닙니다.' },
+  { id: 70, cat: 'concept', type: 'short', ch: '08 가족관계',
+    q: '가족이 기본적인 안정을 유지한 채로 다양한 변화에 적응할 수 있는 능력을 무엇이라고 하는가?',
+    placeholder: '용어를 입력하세요 (띄어쓰기 무관)',
+    accepts: ['가족적응력', '적응력'], displayAns: '가족 적응력',
+    exp: '가족 적응력의 4단계는 경직된 가족 – 구조적 가족 – 유연한 가족 – 혼돈된 가족입니다.' },
+
+  // =========================================================
+  // 📝 약술형 (10문항: 족보 필수 8 + 개념 다지기 2) — 키워드 체크 + 셀프 채점
+  // =========================================================
+  { id: 71, cat: 'jokbo', type: 'essay', ch: '05 대인신념',
+    q: '부적응적 대인신념을 고치기 어려운 이유와 극복 방법(3단계)을 서술하시오.',
+    keywords: [
+      { label: '내면화', words: ['내면화', '과거'] },
+      { label: '자각 어려움', words: ['자각', '인식'] },
+      { label: '당연·자명함', words: ['당연', '자명'] },
+      { label: '1단계: 탐색·자각', words: ['탐색', '자각'] },
+      { label: '2단계: 사실성·현실성·유용성 논박', words: ['사실성', '현실성', '유용성', '논박'] },
+      { label: '3단계: 유연·적응적 신념 대체', words: ['유연', '적응적', '대체'] },
+    ],
+    modelAns: '[고치기 어려운 이유]\n과거의 경험과 지식의 결과로 내면화된 것이므로 자각하기 어렵고, 자각하더라도 본인에게는 "당연하고 자명한 것"으로 느껴지기 때문이다.\n\n[극복 방법 3단계]\n1단계: 대인관계 문제를 야기하는 대인신념을 탐색하여 자각한다.\n2단계: 지각된 신념을 사실성·현실성·유용성의 측면에서 자문하고 논박한다.\n3단계: 보다 유연하고 적응적인 신념으로 대체한다.\n(그 외 새로운 관계에서의 만족스러운 체험, 간접적 경험으로도 변화 가능)',
+    exp: '족보 실제 약술 기출! "당연하고 자명", "사실성·현실성·유용성", "유연하고 적응적 신념으로 대체" 키워드가 들어가면 만점입니다.' },
+
+  { id: 72, cat: 'jokbo', type: 'essay', ch: '06 대인기술',
+    q: '대인기술의 특징 4가지를 서술하시오.',
+    keywords: [
+      { label: '학습을 통해 획득', words: ['학습'] },
+      { label: '언어적·비언어적 행동', words: ['언어', '비언어'] },
+      { label: '행위자·상대방·상황 특성', words: ['행위자', '상대방', '상황'] },
+      { label: '사회적 보상 극대화', words: ['보상', '극대화'] },
+    ],
+    modelAns: '1) 학습을 통해 획득된다.\n2) 언어적 행동과 비언어적 행동으로 구성된다.\n3) 대인기술의 적절성과 효과는 행위자, 상대방, 상황의 특성에 의해 결정된다.\n4) 대인기술은 타인으로부터의 사회적 보상을 극대화한다.',
+    exp: '족보에 "대인기술의 특징 4가지 기억하기" 및 객관식("~이 아닌 것은?")으로 반복 출제된 핵심 목록입니다.' },
+
+  { id: 73, cat: 'jokbo', type: 'essay', ch: '06 대인기술',
+    q: '[사례형] "고등학교 졸업 후 잠깐 직장을 다니다 결혼해서 가정주부로 아이들만 키웠어요. 막상 다시 무언가를 배우려니 걱정이 많이 됩니다." 사실적 이해(내용반영)와 감정적 이해(감정반영) 측면에서 각각 2가지씩 반응을 쓰시오.',
+    keywords: [
+      { label: '사실적 이해(양육·가정·공부)', words: ['양육', '가정', '아이', '공부', '배우', '시작'] },
+      { label: '감정적 이해(걱정·불안·두려움)', words: ['걱정', '불안', '막막', '두렵', '긴장', '부담'] },
+    ],
+    modelAns: '[내용반영 — 사실적 이해 2가지]\n① "고등학교 졸업 후부터 오랜 기간 자녀양육을 주로 하셨나 봅니다."\n② "오랫동안 가정에 계시다가 이번에 새롭게 공부를 시작하시려는 거군요."\n\n[감정반영 — 감정적 이해 2가지]\n① "새롭게 공부를 하려고 하니 걱정이 되고 불안한 마음이 들겠네요."\n② "오랜만의 도전이라 잘 해낼 수 있을지 막막하고 두려우시겠어요."',
+    exp: '족보 실제 약술 기출! 충고·질문·평가하지 말고, 사실적 이해는 상대의 "상황/사실"을 요약("~하셨군요"), 감정적 이해는 "감정 단어"를 짚어주세요("~한 마음이 드시겠네요").' },
+
+  { id: 74, cat: 'jokbo', type: 'essay', ch: '07 친구관계',
+    q: '친구관계의 심화요인 4가지를 쓰고 각각 설명하시오. (※ 친교대상자 선택요인과 혼동 주의)',
+    keywords: [
+      { label: '자기공개', words: ['자기공개', '공개'] },
+      { label: '정서적 지지와 공감', words: ['지지', '공감'] },
+      { label: '현실적 도움의 교환', words: ['도움', '교환', '균형'] },
+      { label: '즐거운 체험의 공유', words: ['즐거운', '체험', '공유', '취미', '여가'] },
+    ],
+    modelAns: '1) 자기공개: 서로 깊이 알수록 친밀감과 신뢰가 깊어지며, 친밀해질수록 자기공개 수준이 깊어진다.\n2) 정서적 지지와 공감: 칭찬·격려·위안으로 정서적 도움을 주고(지지) 상대 감정을 함께 느끼고 전달(공감)함으로써 자기공개를 촉진한다.\n3) 현실적 도움의 교환: 어려울 때 도움을 주고받는 교환적 관계에서 균형적인 교환이 중요하다.\n4) 즐거운 체험의 공유: 취미·여가·운동·식사 등 즐거움을 함께 나누는 활동이 활발할수록 관계가 깊어진다.',
+    exp: '족보 실제 약술 3점 기출! 근접성·친숙성·유사성·보상성은 "친교대상자 선택요인"이니 절대 섞어 쓰지 마세요!' },
+
+  { id: 75, cat: 'jokbo', type: 'essay', ch: '08 가족관계',
+    q: '부모자녀 갈등요인(PPT 5가지 중) 3가지를 골라 서술하시오.',
+    keywords: [
+      { label: '세대차', words: ['세대차', '가치관'] },
+      { label: '독립과 보호의 갈등', words: ['독립', '보호', '통제', '허용'] },
+      { label: '애정표현의 방식', words: ['애정표현', '애정'] },
+      { label: '부모의 불화', words: ['부모의 불화', '불화'] },
+      { label: '의사소통의 방식', words: ['의사소통', '명령', '훈계', '설교'] },
+    ],
+    minKw: 3,
+    modelAns: '[5가지 중 3가지 선택 서술]\n① 세대차: 성장해 온 사회적·교육적 배경 차이로 가치관·사고방식·생활습관·감정표현방식이 달라 이해와 공감이 괴리된다.\n② 독립과 보호의 갈등: 자녀의 자율적 독립/의존 갈등과 부모의 통제/허용 갈등이 충돌한다.\n③ 애정표현의 방식: 부모의 애정표현 방식과 자녀의 기대 간 차이가 갈등을 부른다.\n④ 부모의 불화: 부모 간 불화가 부모–자녀의 불화로 발전한다.\n⑤ 의사소통의 방식: 제언·칭찬·지지·공감 대신 명령·경고·위협·훈계·설교식으로 소통할 때 갈등이 생긴다.',
+    exp: '족보 3회 연속 약술 단골! 5가지 중 3개만 정확히 이름 + 한 줄 설명으로 쓰면 됩니다.' },
+
+  { id: 76, cat: 'jokbo', type: 'essay', ch: '08 가족관계',
+    q: '형제자매 관계의 주요 갈등요인(PPT 6가지 중) 3가지를 골라 서술하시오.',
+    keywords: [
+      { label: '형제간 경쟁', words: ['경쟁'] },
+      { label: '부모의 차별적 애정', words: ['차별', '편애'] },
+      { label: '성격 및 능력의 차이', words: ['성격', '능력'] },
+      { label: '역할기대의 차이', words: ['역할기대', '역할'] },
+      { label: '경제적 이해관계', words: ['경제'] },
+      { label: '부모 간 갈등·가족 불화', words: ['부모', '불화', '갈등'] },
+    ],
+    minKw: 3,
+    modelAns: '[6가지 중 3가지 선택 서술]\n① 형제간 경쟁 (부모의 애정·관심을 두고 경쟁)\n② 자녀에 대한 부모의 차별적 애정 (편애로 인한 소외감·질투)\n③ 성격 및 능력의 차이\n④ 역할기대의 차이 (장남/막내 등에 대한 서로 다른 기대)\n⑤ 경제적 이해관계 (재산·부양·금전 문제)\n⑥ 부모 간 갈등 및 가족 간 불화',
+    exp: '족보 3회 연속 약술 단골! 부모자녀 갈등요인(세대차 등)과 섞이지 않도록 3가지를 확실히 외워 두세요.' },
+
+  { id: 77, cat: 'jokbo', type: 'essay', ch: '09 이성관계',
+    q: 'Sternberg의 사랑의 3가지 요소를 포함하여 "허구적 사랑"과 "공허한 사랑"의 차이를 비교 서술하시오.',
+    keywords: [
+      { label: '친밀감', words: ['친밀감', '친밀'] },
+      { label: '열정', words: ['열정'] },
+      { label: '투신', words: ['투신'] },
+      { label: '허구적 사랑 설명', words: ['허구적', '헐리우드', '약혼'] },
+      { label: '공허한 사랑 설명', words: ['공허한', '사랑 없이', '명예'] },
+    ],
+    modelAns: 'Sternberg의 사랑의 3요소는 친밀감·열정·투신이다.\n• 허구적 사랑(Fatuous love)은 열정을 느껴 투신행위(약혼·결혼)를 하지만 친밀감이 형성되지 못한 사랑(열정+, 투신+, 친밀감−)으로, 흔히 "헐리우드식 사랑"이라 한다.\n• 공허한 사랑(Empty love)은 친밀감과 열정 없이 투신행위만 남아 있는 사랑(투신+, 친밀감−, 열정−)으로, 사랑 없이 결혼생활을 유지하거나 돈·명예 때문에 결혼하는 경우가 해당한다.\n• 따라서 두 사랑은 모두 친밀감이 없고 투신은 존재하지만, "열정의 유무"에서 차이가 난다.',
+    exp: '족보 실제 약술 기출("허구적 사랑과 공허한 사랑의 차이 서술", "8가지 유형 중 2개를 3요소 포함해 비교")!' },
+
+  { id: 78, cat: 'jokbo', type: 'essay', ch: '09 이성관계',
+    q: 'Sternberg의 사랑의 3가지 요소를 포함하여 "낭만적 사랑"과 "동료적(우애적) 사랑"의 차이를 비교 서술하시오.',
+    keywords: [
+      { label: '친밀감', words: ['친밀감', '친밀'] },
+      { label: '열정', words: ['열정'] },
+      { label: '투신', words: ['투신'] },
+      { label: '낭만적(친밀+열정)', words: ['낭만적', '약속'] },
+      { label: '동료적(친밀+투신)', words: ['동료적', '우애적', '부부'] },
+    ],
+    modelAns: 'Sternberg의 사랑의 3요소는 친밀감·열정·투신이다.\n• 낭만적 사랑(Romantic love)은 친밀감과 열정은 있지만 투신행위가 없는 사랑(친밀감+, 열정+, 투신−)으로, 결혼 같은 미래의 약속이나 확신 없이 사랑하는 경우이다.\n• 동료적(우애적) 사랑(Companionate love)은 친밀감과 투신행위는 있으나 열정이 없거나 식어버린 사랑(친밀감+, 투신+, 열정−)으로, 오래 결혼생활을 한 부부에게서 흔히 나타난다.\n• 두 사랑 모두 친밀감은 갖추고 있으나, 낭만적 사랑은 "열정"이 있고 "투신"이 없는 반면, 동료적 사랑은 "투신"이 있고 "열정"이 없다는 차이가 있다.',
+    exp: '어떤 2개 유형이 나와도 "3요소(친밀감·열정·투신) 유무 + 특징/예시 + 공통점과 차이점" 공식으로 쓰면 완벽합니다!' },
+
+  { id: 79, cat: 'concept', type: 'essay', ch: '09 이성관계',
+    q: '이성관계 갈등 상황에서 "너-전달법"과 "나-전달법"의 차이를 예시와 함께 서술하시오.',
+    keywords: [
+      { label: '너-전달법(지적·공격·방어)', words: ['지적', '공격', '방어', '변명', '반박', '비난'] },
+      { label: '나-전달법(감정·원하는 바)', words: ['감정', '원하는', '불안', '서운'] },
+      { label: '예시 포함', words: ['너는', '나는', '연락', '약속'] },
+    ],
+    modelAns: '• 너-전달법은 상대방의 행동이나 성격을 직접 지적하는 표현으로, 상대에게 공격받는 느낌을 주어 변명하거나 반박하게 만든다.\n  (예: "너는 왜 항상 연락이 늦어?", "너는 나를 중요하게 생각하지 않아.")\n• 나-전달법은 상대를 비난하기보다 특정 상황에서 내가 느낀 감정과 원하는 바를 설명하는 표현으로, 상대를 공격하지 않으면서도 자신의 감정을 분명히 전달할 수 있다.\n  (예: "연락이 늦으면 나는 기다리는 동안 불안한 마음이 들어.")',
+    exp: '09장 의사소통 핵심 개념! 너-전달법("너는 ~해")과 나-전달법("상황 + 나는 ~한 감정/바람")을 대조해서 쓰면 됩니다.' },
+
+  { id: 80, cat: 'concept', type: 'essay', ch: '10 성격유형',
+    q: '인간관계에서 MBTI를 활용하는 목적과 주의해야 할 점을 서술하시오.',
+    keywords: [
+      { label: '긍정적 자아개념 / 건강한 인간관계', words: ['자아개념', '이해', '건강한'] },
+      { label: '좋고 나쁨이 아닌 특징', words: ['특징', '좋고 나쁨'] },
+      { label: '유형 안에 가두지 않기', words: ['가두지', '성향'] },
+      { label: '정당화·평가 근거 금지', words: ['정당화', '평가', '판단'] },
+    ],
+    modelAns: '[목적]\n나를 이해함으로써 긍정적인 자아개념을 형성하고, 타인의 유형을 이해함으로써 건강한 인간관계를 돕는 것이 목적이다. 성격에는 좋고 나쁨이 아니라 "특징"이 존재함을 이해하고 이를 좋은 방향으로 활용하려 노력해야 한다.\n\n[주의할 점]\n① 나의 유형 안에 나를 가두지 않기(이런 성향이 있을 뿐).\n② MBTI가 나의 모든 행동·태도를 정당화하거나("ENFP라서 마무리가 안 돼"), 상대를 평가·판단하는 근거("T라서 정없고 차가워")가 되지 않도록 조심해야 한다.',
+    exp: '10장 마지막 2슬라이드 핵심 내용! 객관식·약술형 어디로 나와도 쓸 수 있게 키워드 4개를 기억하세요.' },
 ];
 
 const QMAP = Object.fromEntries(QUESTIONS.map(q => [q.id, q]));
 const TOTAL = QUESTIONS.length;
 const JOKBO_IDS = QUESTIONS.filter(q => q.cat === 'jokbo').map(q => q.id);
 const CONCEPT_IDS = QUESTIONS.filter(q => q.cat === 'concept').map(q => q.id);
+const SUBJ_IDS = QUESTIONS.filter(q => q.type === 'short' || q.type === 'essay').map(q => q.id);
 
 const MODE_META = {
   jokbo: { label: '🔥 족보 필수', chipCls: 'jokbo' },
+  subj: { label: '✏️ 단답·약술', chipCls: 'subj' },
   concept: { label: '📘 개념 다지기', chipCls: 'concept' },
   all: { label: '전체 풀기', chipCls: 'gray' },
   wrong: { label: '오답 복습', chipCls: '' },
 };
 
 /* ===================== 저장소 ===================== */
-const KEY = 'eduHumanFinalQuiz.v2';
-const DEFAULTS = { wrong: {}, best: {}, last: null, shuffle: true, theme: null };
+const KEY = 'eduHumanFinalQuiz.v3';
 function load() {
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(KEY) || localStorage.getItem('eduHumanFinalQuiz.v2');
     if (raw) {
       const parsed = JSON.parse(raw);
-      return Object.assign({}, DEFAULTS, parsed, {
+      return {
         wrong: parsed.wrong || {},
         best: (parsed.best && typeof parsed.best === 'object' && !('score' in parsed.best)) ? parsed.best : {},
-      });
+        last: parsed.last || null,
+        shuffle: parsed.shuffle !== undefined ? parsed.shuffle : true,
+        theme: parsed.theme || null,
+      };
     }
   } catch (e) {}
   return { wrong: {}, best: {}, last: null, shuffle: true, theme: null };
 }
 let store = load();
 function save() { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} }
-const wrongIds = (filter = 'all') => Object.keys(store.wrong).map(Number).filter(id => QMAP[id] && (filter === 'all' || QMAP[id].cat === filter));
+const wrongIds = (filter = 'all') => Object.keys(store.wrong).map(Number).filter(id => {
+  const q = QMAP[id]; if (!q) return false;
+  if (filter === 'all') return true;
+  if (filter === 'subj') return q.type === 'short' || q.type === 'essay';
+  return q.cat === filter;
+});
 
 /* ===================== 상태 ===================== */
 let tab = 'quiz';
 let wrongFilter = 'all';
-let sess = null; // { mode, list:[{id, order}], idx, score, answered, picked, wrongs:[], rightByCat:{}, totalByCat:{}, finished }
+let sess = null;
 
 const $app = document.getElementById('app');
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const shuffleArr = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const norm = s => String(s || '').toLowerCase().replace(/[\s,·•\-\/().,'"!?~]+/g, '');
 const NUMS = ['①', '②', '③', '④'];
 const catBadge = cat => cat === 'jokbo' ? '<span class="chip jokbo">🔥 족보 필수</span>' : '<span class="chip concept">📘 개념 다지기</span>';
+const typeBadge = type => {
+  if (type === 'ox') return '<span class="chip gray">O / X</span>';
+  if (type === 'short') return '<span class="chip subj">✏️ 단답형</span>';
+  if (type === 'essay') return '<span class="chip subj">📝 약술형</span>';
+  return '<span class="chip gray">객관식</span>';
+};
+const officialAns = q => {
+  if (q.type === 'mc' || q.type === 'ox') return q.options[q.answer];
+  if (q.type === 'short') return q.displayAns;
+  return q.modelAns;
+};
 
 /* ===================== 테마 ===================== */
 function applyTheme() {
@@ -543,6 +767,7 @@ function startSession(mode, ids) {
   if (!ids) {
     if (mode === 'jokbo') ids = JOKBO_IDS.slice();
     else if (mode === 'concept') ids = CONCEPT_IDS.slice();
+    else if (mode === 'subj') ids = SUBJ_IDS.slice();
     else if (mode === 'wrong') ids = wrongIds(wrongFilter);
     else ids = QUESTIONS.map(q => q.id);
   }
@@ -550,20 +775,23 @@ function startSession(mode, ids) {
   if (store.shuffle) ids = shuffleArr(ids);
   const list = ids.map(id => {
     const q = QMAP[id];
-    const base = q.options.map((_, i) => i);
+    const base = (q.options || []).map((_, i) => i);
     return { id, order: (store.shuffle && q.type === 'mc') ? shuffleArr(base) : base };
   });
   const totalByCat = { jokbo: 0, concept: 0 };
   ids.forEach(id => totalByCat[QMAP[id].cat]++);
-  sess = { mode, list, idx: 0, score: 0, answered: false, picked: null, wrongs: [], rightByCat: { jokbo: 0, concept: 0 }, totalByCat, finished: false };
+  sess = {
+    mode, list, idx: 0, score: 0,
+    answered: false, picked: null, isCorrect: false,
+    userText: '', revealed: false,
+    wrongs: [], rightByCat: { jokbo: 0, concept: 0 }, totalByCat, finished: false,
+  };
   tab = 'quiz'; render(); scrollTop();
 }
 
-function choose(displayIdx) {
-  if (!sess || sess.answered) return;
-  const item = sess.list[sess.idx], q = QMAP[item.id];
-  const correct = item.order[displayIdx] === q.answer;
-  sess.answered = true; sess.picked = displayIdx;
+function recordOutcome(q, correct) {
+  sess.answered = true;
+  sess.isCorrect = correct;
   if (correct) {
     sess.score++;
     sess.rightByCat[q.cat]++;
@@ -573,14 +801,57 @@ function choose(displayIdx) {
     sess.wrongs.push(q.id);
   }
   save(); render();
-  const fb = document.querySelector('.feedback');
-  if (fb) setTimeout(() => fb.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+  const target = document.querySelector('.feedback') || document.getElementById('nextBtn');
+  if (target) setTimeout(() => target.scrollIntoView({ behavior: 'smooth', block: 'center' }), 60);
+}
+
+function choose(displayIdx) {
+  if (!sess || sess.answered) return;
+  const item = sess.list[sess.idx], q = QMAP[item.id];
+  sess.picked = displayIdx;
+  recordOutcome(q, item.order[displayIdx] === q.answer);
+}
+
+function submitShort(giveUp = false) {
+  if (!sess || sess.answered) return;
+  const q = QMAP[sess.list[sess.idx].id];
+  const inp = document.getElementById('shortInput');
+  const val = giveUp ? '' : (inp ? inp.value.trim() : '');
+  sess.userText = val;
+  let correct = false;
+  if (!giveUp && val) {
+    const n = norm(val);
+    if (q.terms) {
+      correct = q.terms.every(group => group.some(w => n.includes(norm(w))));
+    } else {
+      correct = q.accepts.some(a => norm(a) === n);
+    }
+  }
+  recordOutcome(q, correct);
+}
+
+function revealEssay() {
+  if (!sess || sess.revealed) return;
+  const ta = document.getElementById('essayInput');
+  sess.userText = ta ? ta.value.trim() : '';
+  sess.revealed = true;
+  render();
+  const box = document.querySelector('.model-box');
+  if (box) setTimeout(() => box.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+}
+
+function gradeEssay(correct) {
+  if (!sess || sess.answered) return;
+  const q = QMAP[sess.list[sess.idx].id];
+  recordOutcome(q, correct);
 }
 
 function next() {
   if (!sess) return;
   if (sess.idx < sess.list.length - 1) {
-    sess.idx++; sess.answered = false; sess.picked = null; render(); scrollTop();
+    sess.idx++; sess.answered = false; sess.picked = null; sess.isCorrect = false;
+    sess.userText = ''; sess.revealed = false;
+    render(); scrollTop();
   } else finish();
 }
 
@@ -588,7 +859,7 @@ function finish() {
   sess.finished = true;
   const total = sess.list.length;
   sess.newBest = false;
-  if (sess.mode === 'all' || sess.mode === 'jokbo' || sess.mode === 'concept') {
+  if (['all', 'jokbo', 'concept', 'subj'].includes(sess.mode)) {
     const prev = store.best[sess.mode];
     if (!prev || sess.score > prev.score) {
       store.best[sess.mode] = { score: sess.score, total, date: new Date().toISOString() };
@@ -626,12 +897,14 @@ function renderHome() {
   const last = store.last ? `${store.last.score}<small style="font-size:13px">/${store.last.total}</small>` : '–';
   const mcCnt = QUESTIONS.filter(q => q.type === 'mc').length;
   const oxCnt = QUESTIONS.filter(q => q.type === 'ox').length;
+  const shCnt = QUESTIONS.filter(q => q.type === 'short').length;
+  const esCnt = QUESTIONS.filter(q => q.type === 'essay').length;
 
   $app.innerHTML = `
     <div class="card hero">
       <div class="chips"><span class="chip">1502-001</span><span class="chip gray">기말 05~11장</span><span class="chip gray">총 ${TOTAL}문항</span></div>
       <h2>기말고사 대비 퀴즈</h2>
-      <div class="muted">객관식 ${mcCnt}문항(70%) · O/X ${oxCnt}문항(30%)<br>족보 필수와 개념 다지기를 나눠서 집중 복습하세요.</div>
+      <div class="muted">객관식 ${mcCnt} · O/X ${oxCnt} · <b>단답형 ${shCnt} · 약술형 ${esCnt}</b><br>실제 기말고사 4가지 출제 유형을 모두 연습하세요.</div>
       <div class="stats">
         <div class="stat"><b>${bestAll}</b><small>전체 최고</small></div>
         <div class="stat"><b>${last}</b><small>최근 점수</small></div>
@@ -650,11 +923,22 @@ function renderHome() {
       <button class="mode-btn m-jokbo" id="startJokbo">
         <div class="m-left">
           <span class="m-title">🔥 족보 필수</span>
-          <span class="m-desc">기출 반복 핵심 · 시험 직전 필수 암기</span>
+          <span class="m-desc">기출 핵심 · 객관식+OX+단답+약술</span>
         </div>
         <div class="m-right">
           <span class="m-cnt">${JOKBO_IDS.length}문제</span>
           <span class="m-best">${bestText('jokbo')}</span>
+        </div>
+      </button>
+
+      <button class="mode-btn m-subj" id="startSubj">
+        <div class="m-left">
+          <span class="m-title">✏️ 단답·약술 집중</span>
+          <span class="m-desc">직접 써보는 주관식 · 단답 ${shCnt} + 약술 ${esCnt}</span>
+        </div>
+        <div class="m-right">
+          <span class="m-cnt">${SUBJ_IDS.length}문제</span>
+          <span class="m-best">${bestText('subj')}</span>
         </div>
       </button>
 
@@ -672,7 +956,7 @@ function renderHome() {
       <button class="mode-btn m-all" id="startAll">
         <div class="m-left">
           <span class="m-title">▶ 전체 풀기</span>
-          <span class="m-desc">족보 필수 + 개념 다지기 실전 모의고사</span>
+          <span class="m-desc">모든 유형·전 범위 실전 모의고사</span>
         </div>
         <div class="m-right">
           <span class="m-cnt">${TOTAL}문제</span>
@@ -686,6 +970,7 @@ function renderHome() {
 
   document.getElementById('shuffleSw').onchange = e => { store.shuffle = e.target.checked; save(); };
   document.getElementById('startJokbo').onclick = () => startSession('jokbo');
+  document.getElementById('startSubj').onclick = () => startSession('subj');
   document.getElementById('startConcept').onclick = () => startSession('concept');
   document.getElementById('startAll').onclick = () => startSession('all');
   document.getElementById('startWrong').onclick = () => { wrongFilter = 'all'; startSession('wrong'); };
@@ -695,39 +980,89 @@ function renderQuestion() {
   const item = sess.list[sess.idx], q = QMAP[item.id], total = sess.list.length;
   const pct = ((sess.idx + (sess.answered ? 1 : 0)) / total) * 100;
   const meta = MODE_META[sess.mode] || MODE_META.all;
-  const cls = di => {
-    if (!sess.answered) return '';
-    const isAns = item.order[di] === q.answer;
-    if (isAns) return 'correct';
-    if (di === sess.picked) return 'wrong';
-    return 'dim';
-  };
-  let optsHtml;
-  if (q.type === 'ox') {
-    optsHtml = `<div class="ox">${item.order.map((oi, di) => `
-      <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''} aria-label="${q.options[oi]}">
-        <span class="big ${oi === 0 ? 'o' : 'x'}">${oi === 0 ? 'O' : 'X'}</span><small>${oi === 0 ? '맞다' : '틀리다'}</small>
-      </button>`).join('')}</div>`;
-  } else {
-    optsHtml = `<div class="options">${item.order.map((oi, di) => `
-      <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''}>
-        <span class="no">${di + 1}</span><span>${esc(q.options[oi])}</span>
-      </button>`).join('')}</div>`;
+  let bodyHtml = '';
+
+  if (q.type === 'ox' || q.type === 'mc') {
+    const cls = di => {
+      if (!sess.answered) return '';
+      if (item.order[di] === q.answer) return 'correct';
+      if (di === sess.picked) return 'wrong';
+      return 'dim';
+    };
+    if (q.type === 'ox') {
+      bodyHtml = `<div class="ox">${item.order.map((oi, di) => `
+        <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''} aria-label="${q.options[oi]}">
+          <span class="big ${oi === 0 ? 'o' : 'x'}">${oi === 0 ? 'O' : 'X'}</span><small>${oi === 0 ? '맞다' : '틀리다'}</small>
+        </button>`).join('')}</div>`;
+    } else {
+      bodyHtml = `<div class="options">${item.order.map((oi, di) => `
+        <button class="opt ${cls(di)}" data-i="${di}" ${sess.answered ? 'disabled' : ''}>
+          <span class="no">${di + 1}</span><span>${esc(q.options[oi])}</span>
+        </button>`).join('')}</div>`;
+    }
+    if (sess.answered) {
+      const ok = sess.isCorrect;
+      const ansDisp = item.order.indexOf(q.answer);
+      const ansText = q.type === 'ox' ? q.options[q.answer] : `${NUMS[ansDisp]} ${q.options[q.answer]}`;
+      bodyHtml += `<div class="feedback ${ok ? 'ok' : 'bad'}">
+          <div class="title">${ok ? '⭕ 정답이에요!' : '❌ 틀렸어요'}</div>
+          ${ok ? '' : `<div class="ans">정답: ${esc(ansText)}</div>`}
+          <div class="exp">💡 ${esc(q.exp)}</div>
+          ${ok && sess.mode === 'wrong' ? '<div class="note">✔ 오답 노트에서 뺐어요</div>' : ''}
+          ${!ok ? '<div class="note">📒 오답 노트에 저장했어요</div>' : ''}
+        </div>
+        <button class="btn primary" id="nextBtn">${sess.idx < total - 1 ? '다음 문제 →' : '🏁 결과 보기'}</button>`;
+    }
+  } else if (q.type === 'short') {
+    bodyHtml = `<div class="subj-box">
+        <input type="text" class="text-input" id="shortInput" value="${esc(sess.userText)}" placeholder="${esc(q.placeholder || '정답을 입력하세요')}" ${sess.answered ? 'disabled' : ''} autocomplete="off">
+        ${!sess.answered ? `<button class="btn primary" id="checkShort">채점하기</button>
+        <button class="btn ghost" id="giveUpShort">모르겠어요 (정답 보기)</button>` : ''}
+      </div>`;
+    if (sess.answered) {
+      const ok = sess.isCorrect;
+      bodyHtml += `<div class="feedback ${ok ? 'ok' : 'bad'}">
+          <div class="title">${ok ? '⭕ 정답이에요!' : '❌ 틀렸어요'}</div>
+          <div class="ans">정답: ${esc(q.displayAns)}</div>
+          <div class="exp">💡 ${esc(q.exp)}</div>
+          ${ok && sess.mode === 'wrong' ? '<div class="note">✔ 오답 노트에서 뺐어요</div>' : ''}
+          ${!ok ? '<div class="note">📒 오답 노트에 저장했어요</div>' : ''}
+        </div>
+        <button class="btn primary" id="nextBtn">${sess.idx < total - 1 ? '다음 문제 →' : '🏁 결과 보기'}</button>`;
+    }
+  } else if (q.type === 'essay') {
+    bodyHtml = `<div class="subj-box">
+        <textarea class="essay-input" id="essayInput" placeholder="핵심 키워드를 떠올리며 직접 적어보세요. (빈칸으로 모범답안 확인도 가능해요)" ${sess.revealed ? 'disabled' : ''}>${esc(sess.userText)}</textarea>
+        ${!sess.revealed ? `<div class="hint-line">💡 직접 적어보면 핵심 키워드 포함 여부를 자동으로 체크해 드려요.</div>
+        <button class="btn primary" id="revealEssay">📋 모범답안 확인 & 채점</button>` : ''}
+      </div>`;
+    if (sess.revealed) {
+      const n = norm(sess.userText);
+      const kwResults = (q.keywords || []).map(k => ({ label: k.label, hit: Boolean(n && k.words.some(w => n.includes(norm(w)))) }));
+      const hitCnt = kwResults.filter(k => k.hit).length;
+      const goal = q.minKw || kwResults.length;
+      bodyHtml += `<div class="model-box">
+          <div class="m-head">📋 모범답안 ${sess.userText ? `· 키워드 ${hitCnt}/${goal}${q.minKw ? '개 목표' : '개 포함'}` : ''}</div>
+          <div class="m-body">${esc(q.modelAns)}</div>
+          <div class="kw-wrap">${kwResults.map(k => `<span class="kw ${k.hit ? 'hit' : ''}">${k.hit ? '✓ ' : '○ '}${esc(k.label)}</span>`).join('')}</div>
+          <div class="exp" style="margin-top:8px;font-size:14.5px">💡 ${esc(q.exp)}</div>
+        </div>`;
+      if (!sess.answered) {
+        bodyHtml += `<div class="self-grade">
+            <button class="btn ok-btn" id="essayOk">⭕ 잘 썼어요</button>
+            <button class="btn bad-btn" id="essayBad">❌ 다시 볼래요</button>
+          </div>`;
+      } else {
+        const ok = sess.isCorrect;
+        bodyHtml += `<div class="feedback ${ok ? 'ok' : 'bad'}">
+            <div class="title">${ok ? '⭕ 정답 처리했어요!' : '📒 오답 노트에 저장했어요'}</div>
+            ${ok && sess.mode === 'wrong' ? '<div class="note">✔ 오답 노트에서 뺐어요</div>' : ''}
+          </div>
+          <button class="btn primary" id="nextBtn">${sess.idx < total - 1 ? '다음 문제 →' : '🏁 결과 보기'}</button>`;
+      }
+    }
   }
-  let fb = '';
-  if (sess.answered) {
-    const ok = item.order[sess.picked] === q.answer;
-    const ansDisp = item.order.indexOf(q.answer);
-    const ansText = q.type === 'ox' ? q.options[q.answer] : `${NUMS[ansDisp]} ${q.options[q.answer]}`;
-    fb = `<div class="feedback ${ok ? 'ok' : 'bad'}">
-        <div class="title">${ok ? '⭕ 정답이에요!' : '❌ 틀렸어요'}</div>
-        ${ok ? '' : `<div class="ans">정답: ${esc(ansText)}</div>`}
-        <div class="exp">💡 ${esc(q.exp)}</div>
-        ${ok && sess.mode === 'wrong' ? '<div class="note">✔ 오답 노트에서 뺐어요</div>' : ''}
-        ${!ok ? '<div class="note">📒 오답 노트에 저장했어요</div>' : ''}
-      </div>
-      <button class="btn primary" id="nextBtn">${sess.idx < total - 1 ? '다음 문제 →' : '🏁 결과 보기'}</button>`;
-  }
+
   $app.innerHTML = `
     <div class="quiz-top">
       <button class="link-btn" id="quitBtn">✕ 그만두기</button>
@@ -736,13 +1071,22 @@ function renderQuestion() {
     </div>
     <div class="progress" role="progressbar" aria-valuenow="${Math.round(pct)}" aria-valuemin="0" aria-valuemax="100"><div style="width:${pct}%"></div></div>
     <div class="card">
-      <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span><span class="chip gray">${q.type === 'ox' ? 'O / X' : '객관식'}</span></div>
+      <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span>${typeBadge(q.type)}</div>
       <div class="question">Q${sess.idx + 1}. ${esc(q.q)}</div>
-      ${optsHtml}
-      ${fb}
+      ${bodyHtml}
     </div>`;
+
   $app.querySelectorAll('.opt').forEach(b => b.onclick = () => choose(+b.dataset.i));
   document.getElementById('quitBtn').onclick = quit;
+  const si = document.getElementById('shortInput');
+  if (si && !sess.answered) {
+    si.onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); submitShort(false); } };
+    document.getElementById('checkShort').onclick = () => submitShort(false);
+    document.getElementById('giveUpShort').onclick = () => submitShort(true);
+  }
+  const re = document.getElementById('revealEssay'); if (re) re.onclick = revealEssay;
+  const eo = document.getElementById('essayOk'); if (eo) eo.onclick = () => gradeEssay(true);
+  const eb = document.getElementById('essayBad'); if (eb) eb.onclick = () => gradeEssay(false);
   const nb = document.getElementById('nextBtn'); if (nb) nb.onclick = next;
 }
 
@@ -768,7 +1112,7 @@ function renderResult() {
         <div class="split-box"><small>📘 개념 다지기</small><b style="color:var(--concept)">${sess.rightByCat.concept} / ${sess.totalByCat.concept}</b></div>
       </div>` : ''}
     </div>
-    ${uniq.length ? `<div class="card"><b>이번에 틀린 문제</b>${uniq.map(id => `<div class="muted" style="margin-top:10px">${catBadge(QMAP[id].cat)}<div style="margin-top:4px;color:var(--text);font-weight:600">• ${esc(QMAP[id].q)}</div><span style="color:var(--ok);font-weight:700">→ 정답: ${esc(QMAP[id].options[QMAP[id].answer])}</span></div>`).join('')}</div>` : ''}
+    ${uniq.length ? `<div class="card"><b>이번에 틀린 문제</b>${uniq.map(id => { const q = QMAP[id]; return `<div class="muted" style="margin-top:12px"><div class="chips">${catBadge(q.cat)}${typeBadge(q.type)}</div><div style="margin-top:4px;color:var(--text);font-weight:700">• ${esc(q.q)}</div><div style="color:var(--ok);font-weight:700;white-space:pre-line;margin-top:3px">→ 정답: ${esc(officialAns(q))}</div></div>`; }).join('')}</div>` : ''}
     ${uniq.length ? `<button class="btn primary" id="retryWrong">🔁 방금 틀린 ${uniq.length}문제 다시 풀기</button>` : ''}
     <button class="btn ${uniq.length ? 'secondary' : 'primary'}" id="retrySame">▶ 같은 모드 다시 풀기</button>
     <button class="btn ghost" id="homeBtn">처음 화면으로</button>`;
@@ -781,6 +1125,7 @@ function renderWrong() {
   const allCnt = wrongIds('all').length;
   const jokboCnt = wrongIds('jokbo').length;
   const conceptCnt = wrongIds('concept').length;
+  const subjCnt = wrongIds('subj').length;
   if (!allCnt) {
     $app.innerHTML = `<div class="card empty"><div class="em">🎉</div><b>오답 노트가 비어 있어요</b><p>퀴즈에서 틀린 문제는 여기에 자동으로 모여요.</p></div>
       <button class="btn primary" id="goQuiz">퀴즈 풀러 가기</button>`;
@@ -794,15 +1139,16 @@ function renderWrong() {
       <div class="pills">
         <button class="pill ${wrongFilter === 'all' ? 'active' : ''}" data-wf="all">전체 (${allCnt})</button>
         <button class="pill jokbo ${wrongFilter === 'jokbo' ? 'active' : ''}" data-wf="jokbo">🔥 족보 (${jokboCnt})</button>
+        <button class="pill subj ${wrongFilter === 'subj' ? 'active' : ''}" data-wf="subj">✏️ 단답·약술 (${subjCnt})</button>
         <button class="pill concept ${wrongFilter === 'concept' ? 'active' : ''}" data-wf="concept">📘 개념 (${conceptCnt})</button>
       </div>
       <button class="btn primary" id="wrongStart" ${ids.length ? '' : 'disabled'}>🔁 선택한 오답 다시 풀기 (${ids.length})</button>
     </div>
     ${ids.length ? ids.map(id => { const q = QMAP[id]; return `
       <div class="card wn-item">
-        <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span><span class="chip gray">${q.type === 'ox' ? 'O / X' : '객관식'}</span></div>
+        <div class="chips">${catBadge(q.cat)}<span class="chip">${esc(q.ch)}</span>${typeBadge(q.type)}</div>
         <div class="q">${esc(q.q)}</div>
-        <div class="a">✔ 정답: ${esc(q.options[q.answer])}</div>
+        <div class="a">✔ 정답:\n${esc(officialAns(q))}</div>
         <div class="e">${esc(q.exp)}</div>
         <div class="wn-foot"><span class="muted">❌ ${store.wrong[id]}번 틀림</span><button class="small-btn" data-del="${id}">외웠어요 ✓</button></div>
       </div>`; }).join('') : `<div class="card empty"><p>이 분류에는 틀린 문제가 없어요 ✨</p></div>`}
